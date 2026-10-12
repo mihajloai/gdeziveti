@@ -1,9 +1,9 @@
 {
  "neto": {
-  "period": "prosek jul 2025 – jun 2026.",
+  "period": "prosek avgust 2025 – jul 2026.",
   "verified": true,
   "note": "prema opštini prebivališta zaposlenih",
-  "serbia": 115614
+  "serbia": 116637
  },
  "pop_promena": {
   "period": "popisi 2011. i 2022.",
@@ -38,7 +38,7 @@
   "verified": true
  },
  "turizam": {
-  "period": "avgust 2025 – jul 2026.",
+  "period": "septembar 2025 – avgust 2026.",
   "year": 2026,
   "verified": true
  },
