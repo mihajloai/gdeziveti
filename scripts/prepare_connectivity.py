@@ -6,6 +6,9 @@ Belgrade's inner-city municipalities) compute driving time (OSRM, OpenStreetMap 
   - nearest large business centre: Beograd, Novi Sad, Niš, Kragujevac
   - nearest motorway junction (OSM highway=motorway_junction inside Serbia)
   - nearest international airport: Beograd (BEG), Niš (INI), Morava/Kraljevo (KVO)
+  - nearest stop of the Soko fast train (Beograd–Novi Sad–Subotica line, stops as of Dec 2026;
+    station coordinates from Wikidata, Novi Sad = old main station as a stand-in for the new
+    TPS stop about 2 km away). In the score the closer of airport and station counts.
 
 Inputs:  data/geo/opstine.geojson, data/geo/conn/{junctions,towns,villages}.json (Overpass dumps)
 Output:  data/clean/povezanost.csv
@@ -33,6 +36,10 @@ CENTERS = {"Beograd": (20.4612, 44.8125), "Novi Sad": (19.8452, 45.2551),
            "Niš": (21.8958, 43.3209), "Kragujevac": (20.9114, 44.0128)}
 AIRPORTS = {"Aerodrom Beograd": (20.3091, 44.8184), "Aerodrom Niš": (21.8537, 43.3373),
             "Aerodrom Morava (Kraljevo)": (20.5872, 43.8183)}
+STATIONS = {"Beograd Centar": (20.4539, 44.7936), "Novi Beograd": (20.4180, 44.8067),
+            "Petrovaradin": (19.88778, 45.24056), "Novi Sad": (19.82944, 45.26556),
+            "Vrbas": (19.62361, 45.57333), "Bačka Topola": (19.64964, 45.81795),
+            "Subotica": (19.67019, 46.10207)}
 # Inner Belgrade city municipalities: approximate centre of the built-up part (municipal hall area)
 BG_INNER = {"Stari grad": (20.4569, 44.8176), "Vračar": (20.4780, 44.7990), "Savski venac": (20.4520, 44.7960),
             "Novi Beograd": (20.4210, 44.8150), "Zvezdara": (20.5050, 44.7960), "Palilula (Beograd)": (20.4850, 44.8180),
@@ -111,23 +118,27 @@ def main():
             seat = (c.x, c.y)
             print("  polygon point for", u["name"])
         near_j = sorted(junctions, key=lambda j: hav(seat, j))[:5]
-        dests = list(CENTERS.values()) + list(AIRPORTS.values()) + near_j
+        dests = list(CENTERS.values()) + list(AIRPORTS.values()) + list(STATIONS.values()) + near_j
         dur = osrm(seat, dests)
-        c_names, a_names = list(CENTERS), list(AIRPORTS)
+        c_names, a_names, s_names = list(CENTERS), list(AIRPORTS), list(STATIONS)
+        ns = len(STATIONS)
         cd = dur[:4]
         ad = dur[4:7]
-        jd = [d for d in dur[7:] if d is not None]
+        sd = dur[7:7 + ns]
+        jd = [d for d in dur[7 + ns:] if d is not None]
         ci = min(range(4), key=lambda i: cd[i])
         ai = min(range(3), key=lambda i: ad[i])
+        si = min(range(ns), key=lambda i: sd[i])
         rows.append([u["name"], round(seat[1], 5), round(seat[0], 5), c_names[ci], round(cd[ci] / 60),
-                     round(min(jd) / 60) if jd else "", a_names[ai], round(ad[ai] / 60)])
+                     round(min(jd) / 60) if jd else "", a_names[ai], round(ad[ai] / 60),
+                     s_names[si], round(sd[si] / 60)])
         print(u["name"], rows[-1][3:])
         time.sleep(1.1)  # be gentle with the public demo server
 
     out = ROOT / "data" / "clean" / "povezanost.csv"
     with out.open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["naziv", "lat", "lon", "centar", "min_centar", "min_autoput", "aerodrom", "min_aerodrom"])
+        w.writerow(["naziv", "lat", "lon", "centar", "min_centar", "min_autoput", "aerodrom", "min_aerodrom", "stanica", "min_stanica"])
         w.writerows(rows)
     print("wrote", out)
 

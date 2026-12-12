@@ -214,7 +214,7 @@
   function detailText(k, u) {
     const d = (u.d || {})[k];
     if (!d) return "";
-    if (k === "povezanost") return `${nfmt(d.min_centar)} min do: ${d.centar} · ${nfmt(d.min_autoput)} min do auto-puta · ${nfmt(d.min_aerodrom)} min do: ${d.aerodrom}`;
+    if (k === "povezanost") return `${nfmt(d.min_centar)} min do: ${d.centar} · ${nfmt(d.min_autoput)} min do auto-puta · ${nfmt(d.min_aerodrom)} min do: ${d.aerodrom}` + (d.min_stanica != null ? ` · ${nfmt(d.min_stanica)} min do brzog voza (${d.stanica})` : "");
     if (k === "vazduh") {
       const parts = [];
       if (d.pm10_dani != null) parts.push(`${nfmt(d.pm10_dani)} dana sa previše PM10 čestica (dozvoljeno 35)${d.mesto ? ", merno mesto " + d.mesto : ""}`);

@@ -54,11 +54,13 @@ def num(x):
 AIR_YEAR = 2025  # year of data/manual/vazduh.csv (updated by hand, see data/manual/README.md)
 
 
-def conn_score(c, h, a):
-    """0-100: nearest business centre (50%), motorway (25%), airport (25%)."""
+def conn_score(c, h, a, s=None):
+    """0-100: nearest business centre (50%), motorway (25%), airport or fast-rail station,
+    whichever is closer (25%)."""
     def part(minutes, zero_at):
         return max(0.0, 1 - minutes / zero_at) * 100
-    return round(0.5 * part(c, 150) + 0.25 * part(h, 90) + 0.25 * part(a, 180))
+    far = a if s is None else min(a, s)
+    return round(0.5 * part(c, 150) + 0.25 * part(h, 90) + 0.25 * part(far, 180))
 
 
 def period_year(txt):
@@ -139,9 +141,11 @@ def build_dataset():
                              "imovina": g("crime", "protiv_imovine")}
         if n in R["conn"]:
             mc, mh, ma = g("conn", "min_centar"), g("conn", "min_autoput"), g("conn", "min_aerodrom")
-            v["povezanost"] = conn_score(mc, mh, ma)
+            ms = g("conn", "min_stanica")
+            v["povezanost"] = conn_score(mc, mh, ma, ms)
             d["povezanost"] = {"centar": R["conn"][n]["centar"], "min_centar": mc, "min_autoput": mh,
-                               "aerodrom": R["conn"][n]["aerodrom"], "min_aerodrom": ma}
+                               "aerodrom": R["conn"][n]["aerodrom"], "min_aerodrom": ma,
+                               "stanica": R["conn"][n]["stanica"], "min_stanica": ms}
         else:
             v["povezanost"] = None
         if n in R["water"]:
@@ -359,8 +363,11 @@ def detail_text(k, u):
         return ""
     f = fmt_plain
     if k == "povezanost":
-        return (f"{f(d['min_centar'])} min do: {d['centar']} · {f(d['min_autoput'])} min do auto-puta · "
-                f"{f(d['min_aerodrom'])} min do: {d['aerodrom']}")
+        txt = (f"{f(d['min_centar'])} min do: {d['centar']} · {f(d['min_autoput'])} min do auto-puta · "
+               f"{f(d['min_aerodrom'])} min do: {d['aerodrom']}")
+        if d.get("min_stanica") is not None:
+            txt += f" · {f(d['min_stanica'])} min do brzog voza ({d['stanica']})"
+        return txt
     if k == "vazduh":
         parts = []
         if d.get("pm10_dani") is not None:
