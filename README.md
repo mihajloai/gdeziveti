@@ -50,3 +50,17 @@ python3 -m http.server -d dist    # otvori http://localhost:8000
 
 Domen se povezuje u Cloudflare-u: Workers & Pages → gdeziveti → Custom domains.
 Za mapu sajta (sitemap) u Cloudflare podešavanjima dodaj promenljivu `SITE_URL = https://gdeziveti.rs`.
+Sa `SITE_URL` svaka stranica dobija i `canonical` adresu i sliku za deljenje linka (`og:image`).
+
+Da bi `www.gdeziveti.rs` i `gdeziveti.pages.dev` vodili na `gdeziveti.rs`, u Cloudflare-u: Bulk Redirects →
+lista sa dva pravila (`www.gdeziveti.rs` i `gdeziveti.pages.dev` → `https://gdeziveti.rs`, 301, uključeno
+„Preserve query string“, „Subpath matching“ i „Preserve path suffix“), pa Bulk Redirect pravilo koje koristi tu listu.
+
+## Slika za deljenje linka
+
+`src/assets/og.png` (1200×630) se pravi ručno, samo kad želimo novu sliku:
+
+```bash
+pip install cairosvg
+python3 scripts/make_og_image.py
+```

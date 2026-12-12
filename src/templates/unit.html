@@ -40,7 +40,7 @@
       <li>Prosečna plata je <b class="num">{{ u.v.neto|n(m) }}</b> — {% if dd > 0 %}<span class="delta-up">{{ dd }}% iznad</span>{% elif dd < 0 %}<span class="delta-down">{{ -dd }}% ispod</span>{% else %}na nivou{% endif %} medijane opština u Srbiji.</li>
     {% endif %}
     {% if u.v.godine_stan %}
-      <li>Za stan od 50 m² potrebno je oko <b class="num">{{ u.v.godine_stan|n(metrics.godine_stan) }}</b> cele prosečne plate.</li>
+      <li>Za stan od 50 m² potrebno je oko <b class="num">{{ u.v.godine_stan|n({'decimals': True}) }} godina</b> rada, ako bi se cela prosečna plata odvajala za stan.</li>
     {% endif %}
     {% if u.d.povezanost %}
       <li>Do najbližeg velikog grada ({{ u.d.povezanost.centar }}) ima oko <b class="num">{{ u.d.povezanost.min_centar|n }} min</b> vožnje, do auto-puta <b class="num">{{ u.d.povezanost.min_autoput|n }} min</b>.</li>

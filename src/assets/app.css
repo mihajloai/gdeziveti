@@ -203,9 +203,10 @@ td.r, th.r { text-align: right; }
 .progress i { display: block; height: 100%; background: var(--accent); border-radius: 2px; transition: width .2s; }
 .result { display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--grid); }
 .result .medal { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 750; background: var(--surface-2); }
-.result:nth-child(-n+3) .medal { background: var(--accent); color: #fff; }
+.result:nth-of-type(-n+3) .medal { background: var(--accent); color: #fff; }
 .result .why { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .result .why span { font-size: 12px; padding: 3px 8px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); }
+.result .why span.na { background: transparent; border: 1px dashed var(--axis); color: var(--muted); }
 .score { font-weight: 750; font-size: 18px; }
 
 /* profile */
