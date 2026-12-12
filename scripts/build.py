@@ -255,7 +255,23 @@ def load_map():
         def bproj(x, y):
             return ((x * math.cos(lat0) - bminx) * bs, (-y - bminy) * bs)
 
-        inset = {"w": round(W), "h": round(bH), "paths": draw(bg, bproj)}
+        def label_at(f):
+            # težište najvećeg prstena (dovoljno dobro za kratak natpis)
+            ring = max((r for poly in rings(f["geometry"]) for r in poly[:1]), key=len)
+            pts = [bproj(x, y) for x, y in ring]
+            a = cx = cy = 0.0
+            for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]):
+                k = x0 * y1 - x1 * y0
+                a += k
+                cx += (x0 + x1) * k
+                cy += (y0 + y1) * k
+            return (cx / (3 * a), cy / (3 * a)) if a else pts[0]
+
+        labels = []
+        for f in core_f:
+            x, y = label_at(f)
+            labels.append({"x": round(x, 1), "y": round(y, 1), "name": f["properties"].get("name", "")})
+        inset = {"w": round(W), "h": round(bH), "paths": draw(bg, bproj), "labels": labels}
     return {"w": round(W), "h": round(H), "paths": paths, "inset": inset}
 
 

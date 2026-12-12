@@ -25,6 +25,7 @@
           <figcaption>Centar Beograda, uvećano</figcaption>
           <svg viewBox="0 0 {{ map.inset.w }} {{ map.inset.h }}" role="img" aria-label="Uvećana mapa centralnih gradskih opština Beograda">
             {% for p in map.inset.paths %}<path d="{{ p.d }}" data-slug="{{ p.slug }}" data-name="{{ p.name }}"></path>{% endfor %}
+            {% for l in map.inset.labels %}<text x="{{ l.x }}" y="{{ l.y }}" text-anchor="middle" dominant-baseline="middle">{{ l.name }}</text>{% endfor %}
           </svg>
         </figure>
         {% endif %}

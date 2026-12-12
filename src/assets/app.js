@@ -351,7 +351,7 @@
       if (!svg) return;
       mapPaths("path.hl").forEach((x) => x.classList.remove("hl"));
       if (!slug) return;
-      mapPaths(`path[data-slug="${slug}"]`).forEach((p) => { p.classList.add("hl"); p.parentNode.appendChild(p); });
+      mapPaths(`path[data-slug="${slug}"]`).forEach((p) => { p.classList.add("hl"); p.parentNode.insertBefore(p, p.parentNode.querySelector("text")); });
     }
 
     // Touch: first tap shows a card with the value, the button in the card opens the page.

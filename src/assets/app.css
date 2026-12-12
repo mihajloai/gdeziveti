@@ -294,6 +294,7 @@ footer a { color: var(--ink-2); }
 
 /* Beograd uvećano (ispod mape Srbije) */
 .map-inset svg { overflow: hidden; }
+.map-inset text { font: 600 19px var(--font); fill: var(--surface); paint-order: stroke; stroke: var(--ink); stroke-width: 3px; stroke-opacity: .55; pointer-events: none; }
 .map-inset { margin: 10px 0 0; border-top: 1px solid var(--grid); padding-top: 8px; }
 .map-inset figcaption { font-size: 12px; font-weight: 650; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
 @media (min-width: 881px) { .map-inset svg { max-width: 70%; margin: 0 auto; } }
