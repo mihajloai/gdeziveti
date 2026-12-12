@@ -77,6 +77,20 @@ def data_checked():
     return f"{d.day}. {d.month}. {d.year}."
 
 
+def excluded(meta):
+    """Ručno isključeni podaci (data/manual/izuzeci.csv): naziv → pokazatelji koji se ne prikazuju.
+    Izuzetak važi samo za godinu podataka koja je navedena, pa nova objava RZS-a ponovo prikazuje broj."""
+    p = ROOT / "data" / "manual" / "izuzeci.csv"
+    out = {}
+    if p.exists():
+        with p.open(encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                year = (meta.get(r["pokazatelj"]) or {}).get("year")
+                if str(year) == r["godina"].strip():
+                    out.setdefault(r["naziv"], set()).add(r["pokazatelj"])
+    return out
+
+
 def build_dataset():
     global EUR_RSD
     meta = json.loads((CLEAN / "meta.json").read_text()) if (CLEAN / "meta.json").exists() else {}
@@ -92,6 +106,7 @@ def build_dataset():
         with air_p.open(encoding="utf-8") as f:
             air = {r["naziv"]: r for r in csv.DictReader(f)}
     meta.setdefault("vazduh", {"period": f"{AIR_YEAR}. godina", "year": AIR_YEAR, "verified": True})
+    skip = excluded(meta)
 
     out = []
     for u in units():
@@ -138,6 +153,9 @@ def build_dataset():
                 cat = "cesto"
             c["vazduh"] = cat
             d["vazduh"] = {"pm10_dani": num(air[n]["pm10_dani"]), "mesto": air[n]["merno_mesto"], "napomena": air[n]["napomena"]}
+        for k in skip.get(n, ()):
+            v[k] = None
+            d.pop(k, None)
         out.append({**u, "population": int(p22) if p22 else None, "v": v, "c": c, "d": d})
 
     def has(k):
