@@ -93,7 +93,7 @@ METRICS = {
     "povezanost": {
         "group": "povezanost", "label": "Povezanost (ocena 0–100)", "short": "Povezanost", "unit": "/100",
         "better": "high",
-        "desc": "Ocena od 0 do 100 na osnovu vremena vožnje do najbližeg velikog poslovnog centra (Beograd, Novi Sad, Niš, Kragujevac) – 50%, do najbližeg uključenja na auto-put – 25% i do najbližeg međunarodnog aerodroma – 25%.",
+        "desc": "Ocena od 0 do 100 na osnovu vremena vožnje do najbližeg velikog poslovnog centra (Beograd, Novi Sad, Niš, Kragujevac) – 50%, do najbližeg uključenja na auto-put – 25% i do najbližeg međunarodnog aerodroma ili stanice brzog voza Beograd–Subotica, šta je bliže – 25%.",
         "source": "izračunato iz OpenStreetMap puteva (OSRM)",
     },
     # ---------------- bezbednost
@@ -117,7 +117,7 @@ QUIZ_WEIGHTS = {
     "cena_m2": {"title": "Jeftin stan", "hint": "Niska cena kvadrata.", "good": "jeftini stanovi"},
     "godine_stan": {"title": "Pristupačan stan u odnosu na platu", "hint": "Za koliko plata se kupuje stan.", "good": "stan je pristupačan"},
     "nezaposlenost": {"title": "Lako do posla", "hint": "Niska nezaposlenost.", "good": "niska nezaposlenost"},
-    "povezanost": {"title": "Dobra povezanost", "hint": "Blizu većeg grada, auto-puta i aerodroma.", "good": "dobro povezano"},
+    "povezanost": {"title": "Dobra povezanost", "hint": "Blizu većeg grada, auto-puta i aerodroma ili brzog voza.", "good": "dobro povezano"},
     "vazduh": {"title": "Čist vazduh", "hint": "Da vazduh nije zagađen.", "good": "čist vazduh"},
     "voda": {"title": "Ispravna voda iz česme", "hint": "Ispravan gradski vodovod.", "good": "ispravna voda"},
     "vrtici": {"title": "Lako do mesta u vrtiću", "hint": "Za porodice sa malom decom.", "good": "ima mesta u vrtićima"},
