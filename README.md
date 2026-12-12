@@ -56,6 +56,22 @@ Da bi `www.gdeziveti.rs` i `gdeziveti.pages.dev` vodili na `gdeziveti.rs`, u Clo
 lista sa dva pravila (`www.gdeziveti.rs` i `gdeziveti.pages.dev` → `https://gdeziveti.rs`, 301, uključeno
 „Preserve query string“, „Subpath matching“ i „Preserve path suffix“), pa Bulk Redirect pravilo koje koristi tu listu.
 
+## Google i Bing (prijava sajta)
+
+Ovo se radi jednom, sa tvojim nalozima:
+
+1. **Google Search Console** (search.google.com/search-console) → Add property → „Domain“ → upiši `gdeziveti.rs`.
+   Google daje TXT zapis; u Cloudflare-u: gdeziveti.rs → DNS → Records → Add record → Type `TXT`, Name `@`,
+   Content = ceo tekst od Google-a → Save. Vrati se u Search Console i klikni „Verify“ (može da potraje nekoliko minuta).
+2. U Search Console: Sitemaps → upiši `https://gdeziveti.rs/sitemap.xml` → Submit.
+3. **Bing Webmaster Tools** (bing.com/webmasters) → „Import from Google Search Console“ — preuzme sajt i mapu sajta, bez nove provere.
+
+## Ćirilica
+
+Svaka stranica postoji i na ćirilici, pod `/cir/` (npr. `/cir/opstina/bor/`). `scripts/build.py` ih pravi
+iz istih šablona (`scripts/cirilica.py` menja pismo teksta), pa Google vidi obe verzije, a stranice su povezane
+oznakama `hreflang`. Dugme Lat/Ћир vodi na istu stranicu na drugom pismu i pamti izbor.
+
 ## Slika za deljenje linka
 
 `src/assets/og.png` (1200×630) se pravi ručno, samo kad želimo novu sliku:
