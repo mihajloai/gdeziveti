@@ -240,13 +240,17 @@ def load_map():
     bg_slugs = {u["slug"] for u in units() if u["region"] == "BG"}
     bg = [f for f in gj["features"] if (f["properties"].get("slug") or "") in bg_slugs]
     inset = None
-    if bg:
-        bpts = [pt for f in bg for poly in rings(f["geometry"]) for ring in poly for pt in ring]
+    # okvir: centralne gradske opštine (ostale beogradske se vide delimično, odsečene okvirom)
+    core = {"vracar", "stari-grad", "savski-venac", "novi-beograd", "zvezdara", "rakovica"}
+    core_f = [f for f in bg if (f["properties"].get("slug") or "") in core]
+    if bg and core_f:
+        bpts = [pt for f in core_f for poly in rings(f["geometry"]) for ring in poly for pt in ring]
         bx = [x * math.cos(lat0) for x, _ in bpts]
         by = [-y for _, y in bpts]
-        bminx, bminy = min(bx), min(by)
-        bs = W / (max(bx) - bminx)
-        bH = (max(by) - bminy) * bs
+        padx, pady = (max(bx) - min(bx)) * 0.12, (max(by) - min(by)) * 0.12
+        bminx, bminy = min(bx) - padx, min(by) - pady
+        bs = W / (max(bx) + padx - bminx)
+        bH = (max(by) + pady - bminy) * bs
 
         def bproj(x, y):
             return ((x * math.cos(lat0) - bminx) * bs, (-y - bminy) * bs)

@@ -293,17 +293,18 @@ footer a { color: var(--ink-2); }
 }
 
 /* Beograd uvećano (ispod mape Srbije) */
+.map-inset svg { overflow: hidden; }
 .map-inset { margin: 10px 0 0; border-top: 1px solid var(--grid); padding-top: 8px; }
 .map-inset figcaption { font-size: 12px; font-weight: 650; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
 @media (min-width: 881px) { .map-inset svg { max-width: 70%; margin: 0 auto; } }
 
+.chips-hint { display: none; font-size: 12px; color: var(--muted); margin: -8px 0 10px; }
 /* telefoni: pokazatelji u jednom redu koji se prevlači, da mapa ne bude ispod devet redova dugmadi */
 @media (max-width: 640px) {
   .chips-grouped { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
-    margin-left: -16px; margin-right: -16px; padding: 2px 16px 6px; scroll-snap-type: x proximity; }
+    margin-left: -16px; margin-right: -16px; padding: 2px 16px 6px; scroll-snap-type: x proximity; scroll-padding-inline: 16px; }
   .chips-grouped::-webkit-scrollbar { display: none; }
   .chips-grouped .chip-group { flex-wrap: nowrap; flex: none; scroll-snap-align: start; }
   .chips-grouped .chip { white-space: nowrap; }
   .chips-hint { display: block; }
 }
-.chips-hint { display: none; font-size: 12px; color: var(--muted); margin: -8px 0 10px; }

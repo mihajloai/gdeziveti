@@ -22,8 +22,8 @@
         </svg>
         {% if map.inset %}
         <figure class="map-inset">
-          <figcaption>Beograd, uvećano</figcaption>
-          <svg viewBox="0 0 {{ map.inset.w }} {{ map.inset.h }}" role="img" aria-label="Uvećana mapa gradskih opština Beograda">
+          <figcaption>Centar Beograda, uvećano</figcaption>
+          <svg viewBox="0 0 {{ map.inset.w }} {{ map.inset.h }}" role="img" aria-label="Uvećana mapa centralnih gradskih opština Beograda">
             {% for p in map.inset.paths %}<path d="{{ p.d }}" data-slug="{{ p.slug }}" data-name="{{ p.name }}"></path>{% endfor %}
           </svg>
         </figure>
