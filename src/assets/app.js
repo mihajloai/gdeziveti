@@ -207,7 +207,7 @@
     if (k === "povezanost") return `${nfmt(d.min_centar)} min do: ${d.centar} · ${nfmt(d.min_autoput)} min do auto-puta · ${nfmt(d.min_aerodrom)} min do: ${d.aerodrom}`;
     if (k === "vazduh") return (d.pm10_dani != null ? `${nfmt(d.pm10_dani)} dana sa previše PM10 čestica (dozvoljeno 35)${d.mesto ? ", merno mesto " + d.mesto : ""}` : "merenja postoje") + (d.napomena ? ` · ${d.napomena}` : "");
     if (k === "voda") return [d.fh != null ? `hemijski neispravnih uzoraka ${nfmt(d.fh, 1)}%` : "", d.mb != null ? `mikrobiološki ${nfmt(d.mb, 1)}%` : ""].filter(Boolean).join(" · ");
-    if (k === "vrtici") return `${nfmt(d.nisu_primljeni)} dece nije primljeno, ${nfmt(d.upisani)} upisano · u privatnim vrtićima: ${nfmt(d.privatni_pct, 1)}%`;
+    if (k === "vrtici") return `upisano dece: ${nfmt(d.upisani)}, nije primljeno: ${nfmt(d.nisu_primljeni)} · u privatnim vrtićima: ${nfmt(d.privatni_pct, 1)}%`;
     if (k === "kriminal") return `${nfmt(d.zivot)} protiv života i tela, ${nfmt(d.imovina)} protiv imovine (ukupno osuđenih: ${nfmt(d.ukupno)})`;
     if (k === "prirastaj") return `rođeno ${nfmt(d.rodjeni, 1)}, umrlo ${nfmt(d.umrli, 1)} na 1.000 stanovnika`;
     if (k === "turizam") return d.po_stanovniku != null ? `${nfmt(d.po_stanovniku, 1)} noćenja po stanovniku` : "";
@@ -458,10 +458,10 @@
     const answers = { weights: {}, size: "any", regions: new Set(), budget: null };
     Object.keys(data.quizWeights).forEach((k) => { answers.weights[k] = ["neto", "cena_m2", "godine_stan", "nezaposlenost", "povezanost"].includes(k) ? 2 : 1; });
     let cur = 0;
-    function show(i) {
+    function show(i, scroll = true) {
       cur = i; steps.forEach((s, j) => s.classList.toggle("active", j === i));
       bar.style.width = ((i + 1) / steps.length) * 100 + "%";
-      window.scrollTo({ top: document.querySelector(".quiz").offsetTop - 80, behavior: "smooth" });
+      if (scroll) window.scrollTo({ top: document.querySelector(".quiz").offsetTop - 80, behavior: "smooth" });
       if (steps[i].dataset.step === "results") results();
     }
     document.querySelectorAll("[data-next]").forEach((b) => b.addEventListener("click", () => show(Math.min(cur + 1, steps.length - 1))));
@@ -525,26 +525,43 @@
           if (size === "mid" && (pop < 30000 || pop >= 100000)) return false;
           if (size === "small" && pop >= 30000) return false;
         }
+        // sa budžetom: mesta skuplja od budžeta ispadaju; mesta bez cene idu u posebnu listu ispod
         if (answers.budget && u.v.cena_m2 != null && u.v.cena_m2 > answers.budget) return false;
         return true;
       });
-      const scored = cands.map((u) => {
+      const scoreOf = (u) => {
         let s = 0, w = 0; const why = [];
         keys.forEach((k) => {
           const wt = answers.weights[k]; if (!wt) return;
           let p = sc[k](u);
-          if (p == null) { p = 0.5; if (k === "cena_m2" && wt >= 2) why.push("nema podataka o ceni stana"); }
+          if (p == null) p = 0.5;
           else if (p >= 0.8 && wt >= 2) why.push(data.quizWeights[k].good);
           s += p * wt; w += wt;
         });
-        return { u, score: w ? Math.round((s / w) * 100) : 0, why };
-      }).sort((a, b) => b.score - a.score).slice(0, 10);
+        return { u, score: w ? Math.round((s / w) * 100) : 0, why, noPrice: u.v.cena_m2 == null };
+      };
+      const byScore = (a, b) => b.score - a.score;
+      const all = cands.map(scoreOf).sort(byScore);
+      // bez budžeta: jedna lista; sa budžetom: prvo mesta za koja znamo da su u budžetu, pa mesta bez podatka o ceni
+      const main = (answers.budget ? all.filter((r) => !r.noPrice) : all).slice(0, 10);
+      const extra = answers.budget ? all.filter((r) => r.noPrice).slice(0, 5) : [];
       const el = document.getElementById("q-results");
-      if (!scored.length) { render(el, `<p>Nijedno mesto ne ispunjava sve uslove. Probaj da proširiš region ili budžet.</p>`); return; }
-      render(el, scored.map((r, i) => `<div class="result"><span class="medal">${i + 1}</span><div><a href="${BASE}opstina/${r.u.slug}/${IX}"><b>${esc(r.u.name)}</b></a> <span class="pill">${esc(data.regions[r.u.region])}</span><div class="why">${r.why.map((w) => `<span>${esc(w)}</span>`).join("")}</div></div><div class="score num">${r.score}<span class="muted" style="font-size:12px;font-weight:500">/100</span></div></div>`).join("") +
-        `<p class="muted" style="margin-top:14px;font-size:14px">Rezultat 0–100 pokazuje koliko je mesto bolje od ostalih po stvarima koje su ti bitne (100 = najbolje u Srbiji po svim izabranim merilima). Ako za neko mesto nema podatka, računa se kao prosečno. Bezbednost i turizam nisu deo kviza jer ti podaci ne opisuju pouzdano svakodnevni život u opštini.</p><p><a class="btn btn-ghost" href="${BASE}uporedi/${IX}?o=${scored.slice(0, 3).map((r) => r.u.slug).join(",")}">Uporedi prva tri →</a></p>`);
+      if (!main.length && !extra.length) { render(el, `<p>Nijedno mesto ne ispunjava sve uslove. Probaj da proširiš region ili budžet.</p>`); return; }
+      const row = (r, i) => `<div class="result"><span class="medal">${i + 1}</span><div><a href="${BASE}opstina/${r.u.slug}/${IX}"><b>${esc(r.u.name)}</b></a> <span class="pill">${esc(data.regions[r.u.region])}</span><div class="why">${r.why.map((w) => `<span>${esc(w)}</span>`).join("")}${r.noPrice ? `<span class="na">nema podatka o ceni stana</span>` : ""}</div></div><div class="score num">${r.score}<span class="muted" style="font-size:12px;font-weight:500">/100</span></div></div>`;
+      let html = "";
+      if (answers.budget) {
+        html += main.length
+          ? `<p class="ink2" style="margin-bottom:10px">Mesta u kojima je srednja cena kvadrata do ${nfmt(answers.budget)} €/m²:</p>` + main.map(row).join("")
+          : `<p class="ink2">Nijedno mesto sa poznatom cenom stana nije u okviru budžeta od ${nfmt(answers.budget)} €/m². Probaj da povećaš budžet ili proširiš region.</p>`;
+        if (extra.length) html += `<h3 class="q-group" style="margin-top:22px">Mesta bez podatka o ceni stana</h3><p class="muted" style="font-size:14px;margin-bottom:10px">RGZ ne objavljuje cenu kvadrata za mesta sa premalo prodaja, pa ne znamo da li su u okviru tvog budžeta.</p>` + extra.map(row).join("");
+      } else {
+        html += main.map(row).join("");
+      }
+      const top3 = (main.length ? main : extra).slice(0, 3);
+      render(el, html +
+        `<p class="muted" style="margin-top:14px;font-size:14px">Rezultat 0–100 pokazuje koliko je mesto bolje od ostalih po stvarima koje su ti bitne (100 = najbolje u Srbiji po svim izabranim merilima). Ako za neko mesto nema podatka, računa se kao prosečno. Bezbednost i turizam nisu deo kviza jer ti podaci ne opisuju pouzdano svakodnevni život u opštini.</p><p><a class="btn btn-ghost" href="${BASE}uporedi/${IX}?o=${top3.map((r) => r.u.slug).join(",")}">Uporedi prva tri →</a></p>`);
     }
-    show(0);
+    show(0, false);
   }
 
   /* ================= boot ================= */

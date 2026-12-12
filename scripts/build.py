@@ -155,7 +155,7 @@ def build_dataset():
             mm["freshness"] = "Najnoviji dostupni podaci – popis se sprovodi jednom u 10 godina."
             mm["stale"] = False
         elif age >= 3:
-            mm["freshness"] = f"Najnoviji podaci koje je izvor objavio, ali su stari {age} godine – noviji još nisu objavljeni."
+            mm["freshness"] = f"Najnoviji podaci koje je izvor objavio, ali su stari {age} {godina_word(age)} – noviji još nisu objavljeni."
             mm["stale"] = True
         else:
             mm["freshness"] = "Najnoviji dostupni podaci."
@@ -298,7 +298,7 @@ def detail_text(k, u):
             parts.append(f"mikrobiološki {f(d['mb'], True)}%")
         return " · ".join(parts)
     if k == "vrtici":
-        return (f"{f(d['nisu_primljeni'])} dece nije primljeno, {f(d['upisani'])} upisano · "
+        return (f"upisano dece: {f(d['upisani'])}, nije primljeno: {f(d['nisu_primljeni'])} · "
                 f"u privatnim vrtićima: {f(d['privatni_pct'], True)}%")
     if k == "kriminal":
         return f"{f(d['zivot'])} protiv života i tela, {f(d['imovina'])} protiv imovine (ukupno osuđenih: {f(d['ukupno'])})"
@@ -307,6 +307,15 @@ def detail_text(k, u):
     if k == "turizam" and d.get("po_stanovniku") is not None:
         return f"{f(d['po_stanovniku'], True)} noćenja po stanovniku"
     return ""
+
+
+def godina_word(n):
+    """Pravilan oblik reči „godina“ uz ceo broj: 1 godinu (ovde: 21, 31…), 2–4 godine, 5+ godina."""
+    if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14):
+        return "godine"
+    if n % 10 == 1 and n % 100 != 11:
+        return "godinu"
+    return "godina"
 
 
 def level_of(m, code):
@@ -338,7 +347,9 @@ def main():
     env.globals["data_v"] = hashlib.md5((DIST / "assets" / "data.json").read_bytes()).hexdigest()[:8]
     env.globals["asset_v"] = hashlib.md5(b"".join((ROOT / "src" / "assets" / f).read_bytes() for f in ("app.js", "app.css"))).hexdigest()[:8]
     rk = ranks(data)
-    ctx = {"ix": ix, "base": base, "data": data, "map": mp, "regions": REGIONS, "metrics": data["metrics"], "ranks": rk,
+    # javna adresa sajta (Cloudflare Pages: SITE_URL=https://gdeziveti.rs); bez nje nema canonical/og:url/og:image
+    site = os.environ.get("SITE_URL", "").rstrip("/")
+    ctx = {"ix": ix, "base": base, "site": site, "site_base": base, "canonical": "", "data": data, "map": mp, "regions": REGIONS, "metrics": data["metrics"], "ranks": rk,
            "unverified": [k for k in data["order"] if not data["metrics"][k].get("verified", True)]}
 
     def write(path, tpl, **kw):
@@ -347,6 +358,8 @@ def main():
         c = dict(ctx)
         if relative:
             c["base"] = "../" * path.count("/") or "./"
+        if site and path != "404.html":
+            c["canonical"] = site + base + (path[:-len("index.html")] if path.endswith("index.html") else path)
         c.update(kw)
         out.write_text(env.get_template(tpl).render(**c), encoding="utf-8")
 
@@ -366,7 +379,6 @@ def main():
     write("404.html", "404.html", page="404")
 
     # sitemap
-    site = os.environ.get("SITE_URL", "").rstrip("/")
     if site:
         urls = ["", "uporedi/", "kviz/", "o-podacima/", "kosovo-i-metohija/"] + [f"opstina/{u['slug']}/" for u in data["units"]]
         (DIST / "sitemap.xml").write_text(
