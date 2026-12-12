@@ -16,7 +16,13 @@
     a: "а", b: "б", v: "в", g: "г", d: "д", đ: "ђ", e: "е", ž: "ж", z: "з", i: "и", j: "ј", k: "к", l: "л",
     m: "м", n: "н", o: "о", p: "п", r: "р", s: "с", t: "т", ć: "ћ", u: "у", f: "ф", h: "х", c: "ц", č: "ч", š: "ш",
   };
+  // Oznake čestica i jedinice (PM10, PM2.5, µg/m³) ostaju latinicom, kao u scripts/cirilica.py.
+  const KEEP_UNITS = /PM\d|µg/;
   function toCyr(s) {
+    if (KEEP_UNITS.test(s)) return s.split(/(\s+)/).map((tok) => (KEEP_UNITS.test(tok) ? tok : toCyrWord(tok))).join("");
+    return toCyrWord(s);
+  }
+  function toCyrWord(s) {
     let out = "";
     for (let i = 0; i < s.length; i++) {
       const two = s.substr(i, 2);
@@ -209,7 +215,14 @@
     const d = (u.d || {})[k];
     if (!d) return "";
     if (k === "povezanost") return `${nfmt(d.min_centar)} min do: ${d.centar} · ${nfmt(d.min_autoput)} min do auto-puta · ${nfmt(d.min_aerodrom)} min do: ${d.aerodrom}`;
-    if (k === "vazduh") return (d.pm10_dani != null ? `${nfmt(d.pm10_dani)} dana sa previše PM10 čestica (dozvoljeno 35)${d.mesto ? ", merno mesto " + d.mesto : ""}` : "merenja postoje") + (d.napomena ? ` · ${d.napomena}` : "");
+    if (k === "vazduh") {
+      const parts = [];
+      if (d.pm10_dani != null) parts.push(`${nfmt(d.pm10_dani)} dana sa previše PM10 čestica (dozvoljeno 35)${d.mesto ? ", merno mesto " + d.mesto : ""}`);
+      if (d.pm25 != null) parts.push(`PM2.5 prosečno ${nfmt(d.pm25)} µg/m³ godišnje (granica 25)${d.pm25_mesto && d.pm25_mesto !== d.mesto ? ", merno mesto " + d.pm25_mesto : ""}`);
+      if (!parts.length) parts.push("merenja postoje");
+      if (d.napomena) parts.push(d.napomena);
+      return parts.join(" · ");
+    }
     if (k === "voda") return [d.fh != null ? `hemijski neispravnih uzoraka ${nfmt(d.fh, 1)}%` : "", d.mb != null ? `mikrobiološki ${nfmt(d.mb, 1)}%` : ""].filter(Boolean).join(" · ");
     if (k === "vrtici") return `upisano dece: ${nfmt(d.upisani)}, nije primljeno: ${nfmt(d.nisu_primljeni)} · u privatnim vrtićima: ${nfmt(d.privatni_pct, 1)}%`;
     if (k === "kriminal") return `${nfmt(d.zivot)} protiv života i tela, ${nfmt(d.imovina)} protiv imovine (ukupno osuđenih: ${nfmt(d.ukupno)})`;

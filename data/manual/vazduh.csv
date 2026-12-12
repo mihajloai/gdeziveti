@@ -1,67 +1,72 @@
-naziv,kategorija,pm10_dani,merno_mesto,napomena
-Voždovac,prekomerno,132,Leštane,"aglomeracija Beograd (cela teritorija grada); uzrok: azot-dioksid, PM10 i PM2.5; arsen i benzo(a)piren iznad ciljnih vrednosti"
-Novi Beograd,prekomerno,135,Novi Beograd GZZJZ,"aglomeracija Beograd (cela teritorija grada); uzrok: azot-dioksid, PM10 i PM2.5; arsen i benzo(a)piren iznad ciljnih vrednosti"
-Obrenovac,prekomerno,109,Obrenovac centar,"aglomeracija Beograd (cela teritorija grada); uzrok: azot-dioksid, PM10 i PM2.5; arsen i benzo(a)piren iznad ciljnih vrednosti"
-Mladenovac,prekomerno,106,JKP Mladenovac,"aglomeracija Beograd (cela teritorija grada); uzrok: azot-dioksid, PM10 i PM2.5; arsen i benzo(a)piren iznad ciljnih vrednosti"
-Zemun,prekomerno,92,JP „Pošta Srbije“,"aglomeracija Beograd (cela teritorija grada); uzrok: azot-dioksid, PM10 i PM2.5; arsen i benzo(a)piren iznad ciljnih vrednosti"
-Palilula (Beograd),prekomerno,88,KCS Borča,"aglomeracija Beograd (cela teritorija grada); uzrok: azot-dioksid, PM10 i PM2.5; arsen i benzo(a)piren iznad ciljnih vrednosti"
-Lazarevac,prekomerno,79,Lazarevac,"aglomeracija Beograd (cela teritorija grada); uzrok: azot-dioksid, PM10 i PM2.5; arsen i benzo(a)piren iznad ciljnih vrednosti"
-Surčin,prekomerno,74,KCS Surčin,"aglomeracija Beograd (cela teritorija grada); uzrok: azot-dioksid, PM10 i PM2.5; arsen i benzo(a)piren iznad ciljnih vrednosti"
-Savski venac,prekomerno,68,Mostar,"aglomeracija Beograd (cela teritorija grada); uzrok: azot-dioksid, PM10 i PM2.5; arsen i benzo(a)piren iznad ciljnih vrednosti"
-Vračar,prekomerno,62,KCS Vračar,"aglomeracija Beograd (cela teritorija grada); uzrok: azot-dioksid, PM10 i PM2.5; arsen i benzo(a)piren iznad ciljnih vrednosti"
-Stari grad,prekomerno,58,Stari grad,"aglomeracija Beograd (cela teritorija grada); uzrok: azot-dioksid, PM10 i PM2.5; arsen i benzo(a)piren iznad ciljnih vrednosti"
-Sopot,prekomerno,55,DZ Sopot,"aglomeracija Beograd (cela teritorija grada); uzrok: azot-dioksid, PM10 i PM2.5; arsen i benzo(a)piren iznad ciljnih vrednosti"
-Rakovica,prekomerno,45,Resnik,"aglomeracija Beograd (cela teritorija grada); uzrok: azot-dioksid, PM10 i PM2.5; arsen i benzo(a)piren iznad ciljnih vrednosti"
-Čukarica,prekomerno,37,Banovo brdo,"aglomeracija Beograd (cela teritorija grada); uzrok: azot-dioksid, PM10 i PM2.5; arsen i benzo(a)piren iznad ciljnih vrednosti"
-Grocka,prekomerno,34,Vinča,"aglomeracija Beograd (cela teritorija grada); uzrok: azot-dioksid, PM10 i PM2.5; arsen i benzo(a)piren iznad ciljnih vrednosti"
-Zvezdara,prekomerno,34,Zeleno brdo,"aglomeracija Beograd (cela teritorija grada); uzrok: azot-dioksid, PM10 i PM2.5; arsen i benzo(a)piren iznad ciljnih vrednosti"
-Barajevo,prekomerno,16,Barajevo,"aglomeracija Beograd (cela teritorija grada); uzrok: azot-dioksid, PM10 i PM2.5; arsen i benzo(a)piren iznad ciljnih vrednosti"
-Novi Sad,prekomerno,49,Neoplanta,aglomeracija; uzrok: PM10
-Niš,prekomerno,80,O.Š. „Sveti Sava“,aglomeracija; uzrok: PM10 i PM2.5
-Pančevo,prekomerno,63,Strelište,aglomeracija; uzrok: PM10
-Smederevo,prekomerno,128,Radinac,aglomeracija; uzrok: PM10 i PM2.5; benzo(a)piren iznad ciljne vrednosti
-Bor,prekomerno,84,Brezonik,aglomeracija; uzrok: PM10 i olovo; arsen i kadmijum iznad ciljnih vrednosti
-Kosjerić,prekomerno,101,,aglomeracija; uzrok: PM10 i PM2.5
-Užice,prekomerno,115,,aglomeracija; uzrok: PM10 i PM2.5
-Novi Pazar,prekomerno,129,,uzrok: PM10 i PM2.5
-Valjevo,prekomerno,146,,uzrok: PM10 i PM2.5
-Kraljevo,prekomerno,91,,uzrok: PM10 i PM2.5
-Kruševac,prekomerno,95,Trg Kosturnica,uzrok: PM10 i PM2.5
-Paraćin,prekomerno,173,Popovac,uzrok: PM10
-Zaječar,prekomerno,127,,uzrok: PM10
-Loznica,prekomerno,112,,uzrok: PM10
-Šabac,prekomerno,110,Čavić,uzrok: PM10
-Subotica,prekomerno,70,APV,uzrok: PM10
-Čačak,prekomerno,63,,uzrok: PM10
-Kragujevac,prekomerno,63,,uzrok: PM10
-Požarevac,prekomerno,59,NIS Petrol,uzrok: PM10 (i Kostolac)
-Pirot,prekomerno,56,,uzrok: PM10
-Beočin,prekomerno,42,centar,uzrok: PM10
-Sombor,prekomerno,41,APV,uzrok: PM10
-Zrenjanin,prekomerno,36,Zrenjanin 2 APV,uzrok: PM10
-Ćuprija,meri_se,68,Slavija,manje od 90% podataka
-Vršac,meri_se,26,Vojnički trg,
-Sremska Mitrovica,meri_se,31,ZZJZ,
-Kula,meri_se,14,Dečji vrtić „Kolibri“,
-Jagodina,meri_se,,,
-Aleksinac,meri_se,,,
-Arilje,meri_se,,,
-Bačka Palanka,meri_se,,,
-Bela Crkva,meri_se,,,
-Blace,meri_se,,,
-Bosilegrad,meri_se,,,
-Boljevac,meri_se,,,
-Veliko Gradište,meri_se,,,
-Vranje,meri_se,,,
-Gornji Milanovac,meri_se,,,
-Dimitrovgrad,meri_se,,,
-Kikinda,meri_se,,,
-Kovin,meri_se,,,
-Leskovac,meri_se,,,
-Negotin,meri_se,,,
-Stara Pazova,meri_se,,,
-Priboj,meri_se,,,
-Ruma,meri_se,,,
-Sokobanja,meri_se,,,
-Trstenik,meri_se,,,
-Čajetina,meri_se,,,
+naziv,kategorija,pm10_dani,merno_mesto,pm25,pm25_mesto,napomena
+Novi Beograd,zagadjen,105,Novi Beograd GZZJZ,23,Novi Beograd GZZJZ,"aglomeracija Beograd (cela teritorija grada); uzrok: azot-dioksid, PM10 i PM2.5; benzo(a)piren i prizemni ozon iznad ciljnih vrednosti"
+Voždovac,zagadjen,102,Leštane,28,Leštane,"aglomeracija Beograd (cela teritorija grada); uzrok: azot-dioksid, PM10 i PM2.5; benzo(a)piren i prizemni ozon iznad ciljnih vrednosti"
+Obrenovac,zagadjen,92,Obrenovac centar,27,Obrenovac centar,"aglomeracija Beograd (cela teritorija grada); uzrok: azot-dioksid, PM10 i PM2.5; benzo(a)piren i prizemni ozon iznad ciljnih vrednosti"
+Mladenovac,zagadjen,77,JKP Mladenovac,25,JKP Mladenovac,"aglomeracija Beograd (cela teritorija grada); uzrok: azot-dioksid, PM10 i PM2.5; benzo(a)piren i prizemni ozon iznad ciljnih vrednosti"
+Lazarevac,zagadjen,76,Lazarevac,28,Lazarevac,"aglomeracija Beograd (cela teritorija grada); uzrok: azot-dioksid, PM10 i PM2.5; benzo(a)piren i prizemni ozon iznad ciljnih vrednosti"
+Zemun,zagadjen,71,Zemun TB,27,Zemun TB,"aglomeracija Beograd (cela teritorija grada); uzrok: azot-dioksid, PM10 i PM2.5; benzo(a)piren i prizemni ozon iznad ciljnih vrednosti"
+Palilula (Beograd),zagadjen,69,KCS Borča,26,KCS Borča,"aglomeracija Beograd (cela teritorija grada); uzrok: azot-dioksid, PM10 i PM2.5; benzo(a)piren i prizemni ozon iznad ciljnih vrednosti"
+Surčin,zagadjen,67,KCS Surčin,24,KCS Surčin,"aglomeracija Beograd (cela teritorija grada); uzrok: azot-dioksid, PM10 i PM2.5; benzo(a)piren i prizemni ozon iznad ciljnih vrednosti"
+Savski venac,zagadjen,63,Mostar,22,Mostar,"aglomeracija Beograd (cela teritorija grada); uzrok: azot-dioksid, PM10 i PM2.5; benzo(a)piren i prizemni ozon iznad ciljnih vrednosti"
+Vračar,zagadjen,51,KCS Vračar,22,KCS Vračar,"aglomeracija Beograd (cela teritorija grada); uzrok: azot-dioksid, PM10 i PM2.5; benzo(a)piren i prizemni ozon iznad ciljnih vrednosti"
+Sopot,zagadjen,44,DZ Sopot,23,DZ Sopot,"aglomeracija Beograd (cela teritorija grada); uzrok: azot-dioksid, PM10 i PM2.5; benzo(a)piren i prizemni ozon iznad ciljnih vrednosti"
+Čukarica,zagadjen,41,Ada Ciganlija,23,Banovo brdo,"aglomeracija Beograd (cela teritorija grada); uzrok: azot-dioksid, PM10 i PM2.5; benzo(a)piren i prizemni ozon iznad ciljnih vrednosti"
+Rakovica,zagadjen,34,Resnik,22,Resnik,"aglomeracija Beograd (cela teritorija grada); uzrok: azot-dioksid, PM10 i PM2.5; benzo(a)piren i prizemni ozon iznad ciljnih vrednosti"
+Stari grad,zagadjen,32,Stari grad,19,Stari grad,"aglomeracija Beograd (cela teritorija grada); uzrok: azot-dioksid, PM10 i PM2.5; benzo(a)piren i prizemni ozon iznad ciljnih vrednosti"
+Zvezdara,zagadjen,31,Mirijevo,20,Mirijevo,"aglomeracija Beograd (cela teritorija grada); uzrok: azot-dioksid, PM10 i PM2.5; benzo(a)piren i prizemni ozon iznad ciljnih vrednosti"
+Grocka,zagadjen,28,Vinča,20,Vinča,"aglomeracija Beograd (cela teritorija grada); uzrok: azot-dioksid, PM10 i PM2.5; benzo(a)piren i prizemni ozon iznad ciljnih vrednosti"
+Barajevo,zagadjen,14,Barajevo,17,Barajevo,"aglomeracija Beograd (cela teritorija grada); uzrok: azot-dioksid, PM10 i PM2.5; benzo(a)piren i prizemni ozon iznad ciljnih vrednosti"
+Novi Sad,zagadjen,41,Rumenačka,18,Rumenačka,aglomeracija; uzrok: PM10; prizemni ozon iznad ciljne vrednosti
+Niš,zagadjen,103,IZJZ Niš,30,IZJZ Niš,"aglomeracija; uzrok: PM10, PM2.5 i azot-dioksid"
+Bor,zagadjen,87,8. marta,28,Brezonik,"aglomeracija; uzrok: PM10, PM2.5 i olovo; arsen i kadmijum iznad ciljnih vrednosti"
+Pančevo,zagadjen,50,Narodna bašta,22,Sodara,aglomeracija; uzrok: PM10
+Smederevo,zagadjen,100,Radinac,27,Radinac,aglomeracija; uzrok: PM10 i PM2.5
+Kosjerić,zagadjen,92,Kosjerić,28,Kosjerić,aglomeracija; uzrok: PM10 i PM2.5; prizemni ozon iznad ciljne vrednosti
+Užice,zagadjen,105,Užice,32,Užice,"aglomeracija; uzrok: PM10, PM2.5 i azot-dioksid; benzo(a)piren iznad ciljne vrednosti"
+Prokuplje,zagadjen,153,Prokuplje,38,Prokuplje,uzrok: PM10 i PM2.5; prizemni ozon iznad ciljne vrednosti
+Leskovac,zagadjen,140,Leskovac,42,Leskovac,uzrok: PM10 i PM2.5
+Valjevo,zagadjen,138,Valjevo ZZJZ,34,Valjevo,uzrok: PM10 i PM2.5; benzo(a)piren iznad ciljne vrednosti
+Novi Pazar,zagadjen,128,Novi Pazar,42,Novi Pazar,uzrok: PM10 i PM2.5
+Zaječar,zagadjen,118,Zaječar,43,Zaječar,uzrok: PM10 i PM2.5
+Čačak,zagadjen,118,Vrtić „Kolibri“,31,Vrtić „Kolibri“,uzrok: PM10 i PM2.5; prizemni ozon iznad ciljne vrednosti
+Kruševac,zagadjen,107,Kruševac,36,Kruševac,uzrok: PM10 i PM2.5; prizemni ozon iznad ciljne vrednosti
+Šabac,zagadjen,106,Šabac,32,Šabac,uzrok: PM10 i PM2.5
+Vranje,zagadjen,97,Vranje,35,Vranje,"uzrok: ugljen-monoksid, PM10 i PM2.5"
+Kraljevo,zagadjen,94,Kraljevo,31,Kraljevo,uzrok: PM10 i PM2.5
+Loznica,zagadjen,91,Loznica,31,Loznica,uzrok: PM10 i PM2.5
+Negotin,zagadjen,90,Negotin,37,Negotin,uzrok: PM10 i PM2.5
+Požega,zagadjen,85,Požega,28,Požega,uzrok: PM10 i PM2.5
+Pirot,zagadjen,81,Pirot,31,Pirot,uzrok: PM10 i PM2.5
+Paraćin,zagadjen,76,Paraćin,26,Paraćin,uzrok: PM10 i PM2.5; prizemni ozon iznad ciljne vrednosti
+Sremska Mitrovica,zagadjen,72,Sremska Mitrovica,24,Sremska Mitrovica,uzrok: PM10
+Kragujevac,zagadjen,69,Kragujevac,25,Kragujevac,uzrok: PM10; prizemni ozon iznad ciljne vrednosti
+Subotica,zagadjen,58,OŠ „Sonja Marinković“,19,Subotica,uzrok: PM10; prizemni ozon iznad ciljne vrednosti
+Požarevac,zagadjen,45,Požarevac,18,Kostolac,uzrok: PM10; ocena obuhvata i Kostolac
+Inđija,zagadjen,27,Inđija,18,Inđija,uzrok: prizemni ozon iznad ciljne vrednosti
+Beočin,meri_se,32,Centar,18,Centar,
+Kikinda,meri_se,31,Centar,21,Centar,
+Odžaci,meri_se,28,Odžaci,,,
+Sombor,meri_se,28,ZZJZ,,,
+Zrenjanin,meri_se,22,Zrenjanin 2 APV,14,Bulevar Veljka Vlahovića (indikativno merenje),
+Vršac,meri_se,12,Vršac,16,Vršac,
+Kula,meri_se,12,Dečji vrtić „Kolibri“,,,manje od 90% podataka
+Ivanjica,meri_se,,,40,Venijamina Marinkovića (indikativno merenje),
+Gornji Milanovac,meri_se,,,36,Opštinska uprava (indikativno merenje),
+Stara Pazova,meri_se,,,28,zgrada opštine (indikativno merenje),
+Aleksinac,meri_se,,,22,Opštinska uprava (indikativno merenje),
+Arilje,meri_se,,,,,
+Bačka Palanka,meri_se,,,,,
+Bela Crkva,meri_se,,,,,
+Blace,meri_se,,,,,
+Boljevac,meri_se,,,,,
+Bosilegrad,meri_se,,,,,
+Čajetina,meri_se,,,,,
+Ćuprija,meri_se,,,,,
+Dimitrovgrad,meri_se,,,,,
+Jagodina,meri_se,,,,,
+Knjaževac,meri_se,,,,,
+Kovin,meri_se,,,,,
+Priboj,meri_se,,,,,
+Ruma,meri_se,,,,,
+Trstenik,meri_se,,,,,
+Veliko Gradište,meri_se,,,,,

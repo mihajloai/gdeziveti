@@ -51,7 +51,7 @@ def num(x):
         return None
 
 
-AIR_YEAR = 2024  # year of data/manual/vazduh.csv (updated by hand, see data/manual/README.md)
+AIR_YEAR = 2025  # year of data/manual/vazduh.csv (updated by hand, see data/manual/README.md)
 
 
 def conn_score(c, h, a):
@@ -149,10 +149,12 @@ def build_dataset():
             d["voda"] = {"fh": num(R["water"][n]["fizicko_hemijska_pct"]), "mb": num(R["water"][n]["mikrobioloska_pct"])}
         if n in air:
             cat = air[n]["kategorija"]
-            if cat == "meri_se" and (num(air[n]["pm10_dani"]) or 0) > 35:
+            pm25 = num(air[n].get("pm25"))
+            if cat == "meri_se" and ((num(air[n]["pm10_dani"]) or 0) > 35 or (pm25 or 0) > 25):
                 cat = "cesto"
             c["vazduh"] = cat
-            d["vazduh"] = {"pm10_dani": num(air[n]["pm10_dani"]), "mesto": air[n]["merno_mesto"], "napomena": air[n]["napomena"]}
+            d["vazduh"] = {"pm10_dani": num(air[n]["pm10_dani"]), "mesto": air[n]["merno_mesto"],
+                           "pm25": pm25, "pm25_mesto": air[n].get("pm25_mesto") or "", "napomena": air[n]["napomena"]}
         for k in skip.get(n, ()):
             v[k] = None
             d.pop(k, None)
@@ -360,9 +362,18 @@ def detail_text(k, u):
         return (f"{f(d['min_centar'])} min do: {d['centar']} · {f(d['min_autoput'])} min do auto-puta · "
                 f"{f(d['min_aerodrom'])} min do: {d['aerodrom']}")
     if k == "vazduh":
-        t = (f"{f(d['pm10_dani'])} dana sa previše PM10 čestica (dozvoljeno 35)" + (f", merno mesto {d['mesto']}" if d["mesto"] else "")
-             ) if d.get("pm10_dani") is not None else "merenja postoje"
-        return t + (f" · {d['napomena']}" if d.get("napomena") else "")
+        parts = []
+        if d.get("pm10_dani") is not None:
+            parts.append(f"{f(d['pm10_dani'])} dana sa previše PM10 čestica (dozvoljeno 35)"
+                         + (f", merno mesto {d['mesto']}" if d["mesto"] else ""))
+        if d.get("pm25") is not None:
+            pm_m = d.get("pm25_mesto") or ""
+            parts.append(f"PM2.5 prosečno {f(d['pm25'])} µg/m³ godišnje (granica 25)"
+                         + (f", merno mesto {pm_m}" if pm_m and pm_m != d.get("mesto") else ""))
+        if d.get("napomena"):
+            parts.append(d["napomena"])
+        return " · ".join(parts) if (d.get("pm10_dani") is not None or d.get("pm25") is not None) else \
+            "merenja postoje" + (f" · {d['napomena']}" if d.get("napomena") else "")
     if k == "voda":
         parts = []
         if d.get("fh") is not None:

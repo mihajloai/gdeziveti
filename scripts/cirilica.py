@@ -13,6 +13,8 @@ _LAT = "ABVGDĐEŽZIJKLMNOPRSTĆUFHCČŠabvgdđežzijklmnoprstćufhcčš"
 _CYR = "АБВГДЂЕЖЗИЈКЛМНОПРСТЋУФХЦЧШабвгдђежзијклмнопрстћуфхцчш"
 SINGLE = dict(zip(_LAT, _CYR))
 _KEEP = re.compile(r"://|@|\b[\w-]+\.(?:rs|com|org|net|gov|io|dev|eu)\b", re.I)
+# Oznake čestica i jedinice (PM10, PM2.5, µg/m³) ostaju latinicom, kao u ćiriličnim izveštajima SEPA.
+_KEEP_UNITS = re.compile(r"PM\d|µg")
 
 
 def _word(s):
@@ -29,7 +31,8 @@ def _word(s):
 
 
 def to_cyr(text):
-    return "".join(tok if _KEEP.search(tok) else _word(tok) for tok in re.split(r"(\s+)", text))
+    return "".join(tok if _KEEP.search(tok) or _KEEP_UNITS.search(tok) else _word(tok)
+                   for tok in re.split(r"(\s+)", text))
 
 
 _ATTRS = re.compile(r'(\s(?:title|alt|aria-label|placeholder)=")([^"]*)(")')
