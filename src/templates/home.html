@@ -11,6 +11,7 @@
 
 <section>
   <div class="chips chips-grouped" id="group-chips" aria-label="Izaberi pokazatelj"></div>
+  <p class="chips-hint" aria-hidden="true">Prevuci levo za ostale pokazatelje →</p>
   <p id="metric-note" class="ink2" style="font-size:14px"></p>
   <div class="grid-2">
     <div class="card">
@@ -19,6 +20,14 @@
         <svg viewBox="0 0 {{ map.w }} {{ map.h }}" role="img" aria-label="Mapa opština Srbije">
           {% for p in map.paths %}<path d="{{ p.d }}" data-slug="{{ p.slug }}" data-name="{{ p.name }}"></path>{% endfor %}
         </svg>
+        {% if map.inset %}
+        <figure class="map-inset">
+          <figcaption>Beograd, uvećano</figcaption>
+          <svg viewBox="0 0 {{ map.inset.w }} {{ map.inset.h }}" role="img" aria-label="Uvećana mapa gradskih opština Beograda">
+            {% for p in map.inset.paths %}<path d="{{ p.d }}" data-slug="{{ p.slug }}" data-name="{{ p.name }}"></path>{% endfor %}
+          </svg>
+        </figure>
+        {% endif %}
       {% else %}
         <div class="map-empty"><div><b>Mapa stiže uskoro</b><br>Granice opština se dodaju u sledećem koraku. Do tada koristi listu desno.</div></div>
       {% endif %}

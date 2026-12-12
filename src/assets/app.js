@@ -43,7 +43,10 @@
     while (tw.nextNode()) nodes.push(tw.currentNode);
     nodes.forEach(fn);
   }
-  let script = store.get("script") === "cyr" ? "cyr" : "lat";
+  // Stranica je napravljena na latinici ili na ćirilici (/cir/…); data-alt je adresa iste stranice na drugom pismu.
+  const PAGE_SCRIPT = document.documentElement.dataset.script === "cyr" ? "cyr" : "lat";
+  const ALT_URL = document.documentElement.dataset.alt || "";
+  let script = PAGE_SCRIPT === "cyr" || (!ALT_URL && store.get("script") === "cyr") ? "cyr" : "lat";
   function applyScript(root) {
     root = root || document.body;
     if (script === "cyr") {
@@ -160,10 +163,11 @@
 
   /* ---------- data ---------- */
   const BASE = document.documentElement.dataset.base || "/";
+  const ASSET_BASE = document.documentElement.dataset.assetBase || BASE;
   const IX = document.documentElement.dataset.ix || "";
   let dataPromise = null;
   function loadData() {
-    if (!dataPromise) dataPromise = fetch(BASE + "assets/data.json?v=" + (document.documentElement.dataset.v || "")).then((r) => r.json());
+    if (!dataPromise) dataPromise = fetch(ASSET_BASE + "assets/data.json?v=" + (document.documentElement.dataset.v || "")).then((r) => r.json());
     return dataPromise;
   }
   const isCat = (m) => m.type === "cat";
@@ -239,7 +243,9 @@
     const legendEl = document.getElementById("map-legend");
     const titleEl = document.getElementById("rank-title");
     const noteEl = document.getElementById("metric-note");
-    const svg = document.querySelector("#map svg");
+    const svgs = Array.from(document.querySelectorAll("#map svg"));
+    const svg = svgs[0] || null;
+    const mapPaths = (sel) => svgs.flatMap((x) => Array.from(x.querySelectorAll(sel)));
     const keys = data.order.filter((k) => hasData(data, k));
     const groupOf = (k) => data.metrics[k].group;
     const groups = Object.keys(data.groups).filter((g) => keys.some((k) => groupOf(k) === g));
@@ -249,6 +255,12 @@
 
     function drawChips() {
       render(groupsEl, groups.map((g) => `<div class="chip-group" role="group" aria-label="${esc(data.groups[g])}"><span class="chip-glabel">${esc(data.groups[g])}</span>${keys.filter((k) => groupOf(k) === g).map((k) => `<button class="chip" data-k="${k}" aria-pressed="${k === key}">${esc(data.metrics[k].short)}</button>`).join("")}</div>`).join(""));
+      // na telefonu su pokazatelji u jednom redu koji se prevlači: izabrani neka bude vidljiv
+      const pb = groupsEl.querySelector('.chip[aria-pressed="true"]');
+      if (pb && groupsEl.scrollWidth > groupsEl.clientWidth) {
+        const a = groupsEl.getBoundingClientRect(), b = pb.getBoundingClientRect();
+        if (b.left < a.left || b.right > a.right) groupsEl.scrollLeft += b.left - a.left - 16;
+      }
     }
     function select(k) {
       key = k;
@@ -268,7 +280,7 @@
       if (isCat(m)) {
         render(titleEl, esc(m.label));
         if (svg) {
-          svg.querySelectorAll("path[data-slug]").forEach((p) => {
+          mapPaths("path[data-slug]").forEach((p) => {
             const u = bySlug[p.dataset.slug]; const l = u ? levelOf(m, u.c[key]) : null;
             p.style.fill = l ? l.color : "var(--nodata)";
           });
@@ -305,7 +317,7 @@
         return `var(--seq-${binOf(v, breaks) + 1})`;
       }
       if (svg) {
-        svg.querySelectorAll("path[data-slug]").forEach((p) => {
+        mapPaths("path[data-slug]").forEach((p) => {
           const u = bySlug[p.dataset.slug];
           p.style.fill = u ? colorOf(u.v[key]) : "var(--nodata)";
         });
@@ -337,10 +349,9 @@
     }
     function highlight(slug) {
       if (!svg) return;
-      svg.querySelectorAll("path.hl").forEach((x) => x.classList.remove("hl"));
+      mapPaths("path.hl").forEach((x) => x.classList.remove("hl"));
       if (!slug) return;
-      const p = svg.querySelector(`path[data-slug="${slug}"]`);
-      if (p) { p.classList.add("hl"); p.parentNode.appendChild(p); }
+      mapPaths(`path[data-slug="${slug}"]`).forEach((p) => { p.classList.add("hl"); p.parentNode.appendChild(p); });
     }
 
     // Touch: first tap shows a card with the value, the button in the card opens the page.
@@ -363,23 +374,25 @@
 
     if (svg) {
       let pointer = "mouse";
-      svg.addEventListener("pointerdown", (e) => { pointer = e.pointerType || "mouse"; });
-      svg.addEventListener("pointermove", (e) => {
-        if (e.pointerType && e.pointerType !== "mouse") return;
-        const p = e.target.closest("path[data-slug]");
-        if (!p) { tip(null); return; }
-        tip(infoHtml(p.dataset.slug, p.dataset.name) + (p.dataset.slug === "kim" ? `<br><span class="muted">Klikni za podatke NSZ o nezaposlenima.</span>` : ""), e);
-      });
-      svg.addEventListener("mouseleave", () => tip(null));
-      svg.addEventListener("click", (e) => {
-        const p = e.target.closest("path[data-slug]");
-        if (pointer !== "mouse") {
-          tip(null);
-          if (p) openSheet(p.dataset.slug, p.dataset.name); else closeSheet();
-          return;
-        }
-        if (p && p.dataset.slug === "kim") location.href = `${BASE}kosovo-i-metohija/${IX}`;
-        else if (p && bySlug[p.dataset.slug]) location.href = `${BASE}opstina/${p.dataset.slug}/${IX}`;
+      svgs.forEach((svg) => {
+        svg.addEventListener("pointerdown", (e) => { pointer = e.pointerType || "mouse"; });
+        svg.addEventListener("pointermove", (e) => {
+          if (e.pointerType && e.pointerType !== "mouse") return;
+          const p = e.target.closest("path[data-slug]");
+          if (!p) { tip(null); return; }
+          tip(infoHtml(p.dataset.slug, p.dataset.name) + (p.dataset.slug === "kim" ? `<br><span class="muted">Klikni za podatke NSZ o nezaposlenima.</span>` : ""), e);
+        });
+        svg.addEventListener("mouseleave", () => tip(null));
+        svg.addEventListener("click", (e) => {
+          const p = e.target.closest("path[data-slug]");
+          if (pointer !== "mouse") {
+            tip(null);
+            if (p) openSheet(p.dataset.slug, p.dataset.name); else closeSheet();
+            return;
+          }
+          if (p && p.dataset.slug === "kim") location.href = `${BASE}kosovo-i-metohija/${IX}`;
+          else if (p && bySlug[p.dataset.slug]) location.href = `${BASE}opstina/${p.dataset.slug}/${IX}`;
+        });
       });
       listEl.addEventListener("mouseover", (e) => {
         const a = e.target.closest("a[data-slug]");
@@ -567,7 +580,9 @@
   /* ================= boot ================= */
   document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll(".script-toggle button").forEach((b) => b.addEventListener("click", () => {
-      script = b.dataset.script; store.set("script", script); applyScript();
+      store.set("script", b.dataset.script);
+      if (b.dataset.script !== PAGE_SCRIPT && ALT_URL) { location.href = ALT_URL + location.search + location.hash; return; }
+      script = b.dataset.script; applyScript();
       const dl = document.getElementById("unit-names");
       if (dl && window.__gzData) dl.innerHTML = window.__gzData.units.map((u) => `<option value="${esc(t(u.name))}">`).join("");
       document.dispatchEvent(new CustomEvent("gz:script"));

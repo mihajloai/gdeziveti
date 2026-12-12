@@ -26,6 +26,9 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 sys.path.insert(0, str(Path(__file__).parent))
 from geo_units import REGIONS, units  # noqa: E402
 from metrics import GROUPS, METRICS, QUIZ_WEIGHTS  # noqa: E402
+from cirilica import html_to_cyr  # noqa: E402
+
+CYR_DIR = "cir/"  # ćirilična verzija sajta: /cir/… (iste stranice, pravljene uz latinične)
 
 ROOT = Path(__file__).resolve().parent.parent
 CLEAN = ROOT / "data" / "clean"
@@ -62,6 +65,16 @@ def period_year(txt):
     import re
     ys = [int(y) for y in re.findall(r"(20\d\d)", txt or "")]
     return max(ys) if ys else None
+
+
+def data_checked():
+    """Datum poslednje provere izvora (piše ga mesečna GitHub akcija), npr. „12. 11. 2026.“."""
+    p = CLEAN / "poslednja_provera.txt"
+    try:
+        d = date.fromisoformat(p.read_text().strip()[:10])
+    except (OSError, ValueError):
+        return None
+    return f"{d.day}. {d.month}. {d.year}."
 
 
 def build_dataset():
@@ -164,6 +177,7 @@ def build_dataset():
 
     return {
         "updated": date.today().isoformat(),
+        "checked": data_checked(),
         "eur_rate": EUR_RSD,
         "order": active,
         "groups": GROUPS,
@@ -205,19 +219,40 @@ def load_map():
     def proj(x, y):
         return ((x * math.cos(lat0) - minx) * s, (-y - miny) * s)
 
-    paths = []
-    for f in gj["features"]:
-        d = []
-        for poly in rings(f["geometry"]):
-            for ring in poly:
-                seg = []
-                for i, (x, y) in enumerate(ring):
-                    px, py = proj(x, y)
-                    seg.append(("M" if i == 0 else "L") + f"{px:.1f},{py:.1f}")
-                d.append("".join(seg) + "Z")
-        props = f["properties"]
-        paths.append({"slug": props.get("slug") or "", "name": props.get("name", ""), "d": "".join(d)})
-    return {"w": round(W), "h": round(H), "paths": paths}
+    def draw(feats, proj):
+        out = []
+        for f in feats:
+            d = []
+            for poly in rings(f["geometry"]):
+                for ring in poly:
+                    seg = []
+                    for i, (x, y) in enumerate(ring):
+                        px, py = proj(x, y)
+                        seg.append(("M" if i == 0 else "L") + f"{px:.1f},{py:.1f}")
+                    d.append("".join(seg) + "Z")
+            props = f["properties"]
+            out.append({"slug": props.get("slug") or "", "name": props.get("name", ""), "d": "".join(d)})
+        return out
+
+    paths = draw(gj["features"], proj)
+
+    # Beograd uvećano: 17 gradskih opština su na celoj mapi premale za dodir prstom
+    bg_slugs = {u["slug"] for u in units() if u["region"] == "BG"}
+    bg = [f for f in gj["features"] if (f["properties"].get("slug") or "") in bg_slugs]
+    inset = None
+    if bg:
+        bpts = [pt for f in bg for poly in rings(f["geometry"]) for ring in poly for pt in ring]
+        bx = [x * math.cos(lat0) for x, _ in bpts]
+        by = [-y for _, y in bpts]
+        bminx, bminy = min(bx), min(by)
+        bs = W / (max(bx) - bminx)
+        bH = (max(by) - bminy) * bs
+
+        def bproj(x, y):
+            return ((x * math.cos(lat0) - bminx) * bs, (-y - bminy) * bs)
+
+        inset = {"w": round(W), "h": round(bH), "paths": draw(bg, bproj)}
+    return {"w": round(W), "h": round(H), "paths": paths, "inset": inset}
 
 
 # ---------------------------------------------------------------- pages
@@ -349,19 +384,35 @@ def main():
     rk = ranks(data)
     # javna adresa sajta (Cloudflare Pages: SITE_URL=https://gdeziveti.rs); bez nje nema canonical/og:url/og:image
     site = os.environ.get("SITE_URL", "").rstrip("/")
-    ctx = {"ix": ix, "base": base, "site": site, "site_base": base, "canonical": "", "data": data, "map": mp, "regions": REGIONS, "metrics": data["metrics"], "ranks": rk,
+    ctx = {"ix": ix, "base": base, "asset_base": base, "site": site, "site_base": base, "canonical": "", "data": data, "map": mp,
+           "regions": REGIONS, "metrics": data["metrics"], "ranks": rk, "script": "lat", "alt": "", "alternates": {},
            "unverified": [k for k in data["order"] if not data["metrics"][k].get("verified", True)]}
 
+    def url_of(path):
+        return path[:-len("index.html")] if path.endswith("index.html") and not ix else path
+
     def write(path, tpl, **kw):
-        out = DIST / path
-        out.parent.mkdir(parents=True, exist_ok=True)
-        c = dict(ctx)
-        if relative:
-            c["base"] = "../" * path.count("/") or "./"
-        if site and path != "404.html":
-            c["canonical"] = site + base + (path[:-len("index.html")] if path.endswith("index.html") else path)
-        c.update(kw)
-        out.write_text(env.get_template(tpl).render(**c), encoding="utf-8")
+        """Piše latiničnu stranicu i njen ćirilični par u cir/ (osim 404)."""
+        both = path != "404.html"
+        for script in (("lat", "cyr") if both else ("lat",)):
+            out_path = (CYR_DIR + path) if script == "cyr" else path
+            out = DIST / out_path
+            out.parent.mkdir(parents=True, exist_ok=True)
+            c = dict(ctx)
+            c["script"] = script
+            if relative:
+                c["asset_base"] = "../" * out_path.count("/") or "./"
+            root = c["asset_base"]
+            c["base"] = root + CYR_DIR if script == "cyr" else root
+            if both:
+                c["alt"] = (root + url_of(path)) if script == "cyr" else (root + CYR_DIR + url_of(path))
+            if site and both:
+                lat_url, cyr_url = site + base + url_of(path), site + base + CYR_DIR + url_of(path)
+                c["canonical"] = cyr_url if script == "cyr" else lat_url
+                c["alternates"] = {"sr-Latn": lat_url, "sr-Cyrl": cyr_url, "x-default": lat_url}
+            c.update(kw)
+            doc = env.get_template(tpl).render(**c)
+            out.write_text(html_to_cyr(doc) if script == "cyr" else doc, encoding="utf-8")
 
     write("index.html", "home.html", page="home")
     write("uporedi/index.html", "compare.html", page="compare")
@@ -381,6 +432,7 @@ def main():
     # sitemap
     if site:
         urls = ["", "uporedi/", "kviz/", "o-podacima/", "kosovo-i-metohija/"] + [f"opstina/{u['slug']}/" for u in data["units"]]
+        urls += [CYR_DIR + u for u in urls]
         (DIST / "sitemap.xml").write_text(
             '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
             + "".join(f"<url><loc>{site}{base}{p}</loc></url>" for p in urls) + "</urlset>")
