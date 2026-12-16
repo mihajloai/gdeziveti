@@ -119,6 +119,7 @@ def build_dataset():
         v["cena_m2"] = g("prices", "cena_m2")
         v["nezaposlenost"] = g("unemp", "stopa")
         p11, p22 = g("pop", "pop2011"), g("pop", "pop2022")
+        pest = g("pop", "pop_procena")
         # 2011 census was boycotted by most of the Albanian population in these three municipalities,
         # so the 2011 figure is not comparable (RZS note).
         comparable = n not in ("Preševo", "Bujanovac", "Medveđa")
@@ -162,7 +163,10 @@ def build_dataset():
         for k in skip.get(n, ()):
             v[k] = None
             d.pop(k, None)
-        out.append({**u, "population": int(p22) if p22 else None, "v": v, "c": c, "d": d})
+        # broj stanovnika: najnovija godišnja procena RZS (sredina godine); popis 2022. kao rezerva i za poređenje
+        out.append({**u, "population": int(pest or p22) if (pest or p22) else None,
+                    "pop_is_estimate": bool(pest), "pop2022": int(p22) if p22 else None,
+                    "v": v, "c": c, "d": d})
 
     def has(k):
         if METRICS[k].get("type") == "cat":
@@ -199,8 +203,15 @@ def build_dataset():
             mm["stale"] = False
         metrics[k] = mm
 
+    # godina procene broja stanovnika i da li je najnovija: RZS objavljuje procenu za prethodnu godinu oko 1. jula
+    pop_year = meta.get("population", {}).get("year") or period_year(meta.get("population", {}).get("period"))
+    today = date.today()
+    expected = today.year - 1 if today.month >= 7 else today.year - 2
+    pop_info = {"year": pop_year, "latest": bool(pop_year) and pop_year >= expected}
+
     return {
         "updated": date.today().isoformat(),
+        "pop_est": pop_info,
         "checked": data_checked(),
         "eur_rate": EUR_RSD,
         "order": active,

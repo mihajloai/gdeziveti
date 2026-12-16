@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% block title %}{{ u.name }} — plate, cene stanova, voda, vazduh, vrtići | Gde živeti{% endblock %}
-{% block desc %}{{ u.name }}: prosečna plata{% if u.v.neto %} {{ u.v.neto|n(metrics.neto) }}{% endif %}{% if u.v.cena_m2 %}, kvadrat stana {{ u.v.cena_m2|n(metrics.cena_m2) }}{% endif %}{% if u.v.povezanost is not none %}, povezanost {{ u.v.povezanost }}/100{% endif %}. Uporedi sa ostalim opštinama Srbije.{% endblock %}
+{% block title %}{% if u.pop_is_estimate and data.pop_est.year %}{{ u.name }}: broj stanovnika {{ data.pop_est.year }}, plate, cene stanova | Gde živeti{% else %}{{ u.name }} — plate, cene stanova, voda, vazduh, vrtići | Gde živeti{% endif %}{% endblock %}
+{% block desc %}{% if u.pop_is_estimate and data.pop_est.year %}{{ u.name }} ima {{ u.population|n }} stanovnika (procena RZS za {{ data.pop_est.year }}.){% if u.pop2022 %}, a na popisu 2022. bilo ih je {{ u.pop2022|n }}{% endif %}.{% if u.v.neto %} Prosečna plata {{ u.v.neto|n(metrics.neto) }}{% if u.v.cena_m2 %}, kvadrat stana {{ u.v.cena_m2|n(metrics.cena_m2) }}{% endif %}.{% endif %}{% else %}{{ u.name }}: prosečna plata{% if u.v.neto %} {{ u.v.neto|n(metrics.neto) }}{% endif %}{% if u.v.cena_m2 %}, kvadrat stana {{ u.v.cena_m2|n(metrics.cena_m2) }}{% endif %}{% if u.v.povezanost is not none %}, povezanost {{ u.v.povezanost }}/100{% endif %}. Uporedi sa ostalim opštinama Srbije.{% endif %}{% endblock %}
 {% block main %}
 <p class="crumbs"><a href="{{ base }}{{ ix }}">Srbija</a> › {{ regions[u.region] }} › {{ u.district }}{% if u.district != 'Grad Beograd' %} okrug{% endif %}</p>
 <h1>{{ u.name }}</h1>
-<p class="lead ink2">{% if u.population %}<span class="num">{{ u.population|n }}</span> stanovnika (popis 2022.) · {% endif %}{{ regions[u.region] }}</p>
+<p class="lead ink2">{% if u.population %}<span class="num">{{ u.population|n }}</span> stanovnika {% if u.pop_is_estimate %}(procena RZS za {{ data.pop_est.year }}.{% if data.pop_est.latest %}, najnoviji dostupni podatak{% else %} · ⚠ stariji podatak{% endif %}){% if u.pop2022 %} · popis 2022: <span class="num">{{ u.pop2022|n }}</span>{% endif %}{% else %}(popis 2022.){% endif %} · {% endif %}{{ regions[u.region] }}</p>
 <p><a class="btn btn-ghost" href="{{ base }}uporedi/{{ ix }}?o={{ u.slug }}">Uporedi {{ u.name }} sa drugim mestom →</a></p>
 
 {% for g, gname in data.groups.items() %}
