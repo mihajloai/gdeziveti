@@ -162,11 +162,16 @@ def build_dataset():
                            "pm25": pm25, "pm25_mesto": air[n].get("pm25_mesto") or "", "napomena": air[n]["napomena"]}
         for k in skip.get(n, ()):
             v[k] = None
+            c.pop(k, None)
             d.pop(k, None)
         # broj stanovnika: najnovija godišnja procena RZS (sredina godine); popis 2022. kao rezerva i za poređenje
-        out.append({**u, "population": int(pest or p22) if (pest or p22) else None,
-                    "pop_is_estimate": bool(pest), "pop2022": int(p22) if p22 else None,
-                    "v": v, "c": c, "d": d})
+        row = {**u, "population": int(pest or p22) if (pest or p22) else None,
+               "pop_is_estimate": bool(pest), "pop2022": int(p22) if p22 else None,
+               "v": v, "c": c, "d": d}
+        if skip.get(n):
+            # ručno sakriveni podaci: za njih ne važi objašnjenje „missing“ (izvor broj ima, mi ga ne prikazujemo)
+            row["bez"] = sorted(skip[n])
+        out.append(row)
 
     def has(k):
         if METRICS[k].get("type") == "cat":
@@ -420,6 +425,13 @@ def godina_word(n):
     return "godina"
 
 
+def missing_text(m, k, u):
+    """Zašto opština nema vrednost: objašnjenje iz metrics.py („missing“) ili „nema podataka“."""
+    if m.get("missing") and k not in u.get("bez", ()):
+        return m["missing"]
+    return "nema podataka"
+
+
 def level_of(m, code):
     return next((lv for lv in m.get("levels", []) if lv["code"] == code), None)
 
@@ -444,6 +456,7 @@ def main():
     env.filters["n"] = fmt_num
     env.globals["detail"] = detail_text
     env.globals["level_of"] = level_of
+    env.globals["missing_text"] = missing_text
     # cache-busting: a new version of app.js/app.css gets a new URL, so phones never mix old and new files
     import hashlib
     env.globals["data_v"] = hashlib.md5((DIST / "assets" / "data.json").read_bytes()).hexdigest()[:8]

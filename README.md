@@ -17,10 +17,24 @@ Jednom mesečno (12. u mesecu) GitHub Actions sam:
 
 1. preuzme nove podatke (`scripts/fetch_*.py`),
 2. sačuva ih u `data/clean/`,
-3. proveri da se sajt pravi bez greške, a Cloudflare Pages zatim sam objavi novu verziju.
+3. proveri da se sajt pravi bez greške, a Cloudflare Pages zatim sam objavi novu verziju,
+4. proveri da li neki izvor ima novije podatke nego sajt (`scripts/proveri_izvore.py`).
 
 Ako neki izvor ne radi, zadržavaju se prethodni podaci, a sajt i dalje radi.
-Ručno pokretanje: na GitHubu **Actions → Ažuriranje podataka i objava sajta → Run workflow**.
+Ručno pokretanje: na GitHubu **Actions → Mesečno ažuriranje podataka → Run workflow**.
+
+### Upozorenje kad podaci zastare
+
+Za svaki pokazatelj `scripts/proveri_izvore.py` zna kada izvor obično objavljuje nove podatke
+(npr. plate najkasnije 3 meseca posle meseca na koji se odnose, vazduh do decembra naredne godine).
+Ako je taj rok prošao, a sajt i dalje prikazuje stariji period, to je upozorenje:
+
+- u pregledu pokretanja (**Actions → pokretanje → Summary**) je tabela sa stanjem svakog pokazatelja,
+- na glavnoj grani se otvara GitHub issue **„Izvori imaju novije podatke od sajta“** (GitHub šalje e-poštu).
+  Kad se spisak promeni, u issue stiže komentar; kad sve ponovo bude u redu, issue se sam zatvara.
+
+Upozorenje znači da preuzimanje nije uspelo ili da se podatak ažurira ručno (vazduh, vidi `data/manual/README.md`).
+Samo provera, bez preuzimanja i bez promene sajta: **Run workflow** uz kvačicu „Samo provera izvora“.
 
 ## Izvori podataka
 

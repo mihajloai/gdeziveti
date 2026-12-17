@@ -3,6 +3,7 @@
 type: "num" (numeric, ranked) or "cat" (categories with levels)
 better: "high" | "low" | "neutral"
 diverging: red for negative, blue for positive values
+missing: why a place has no value (shown instead of "nema podataka"), when the reason is the same for every such place
 """
 
 GROUPS = {
@@ -26,12 +27,14 @@ METRICS = {
         "group": "novac", "label": "Cena kvadrata stana", "short": "Cena m²", "unit": "€/m²", "better": "low",
         "desc": "Srednja (medijalna) cena kvadrata iz stvarnih kupoprodajnih ugovora, ne iz oglasa. RGZ je objavljuje samo za gradove i beogradske opštine sa dovoljno prodaja.",
         "source": "Republički geodetski zavod",
+        "missing": "RGZ ne objavljuje cenu – premalo prodaja",
     },
     "godine_stan": {
         "group": "novac", "label": "Godina rada za stan od 50 m²", "short": "Pristupačnost", "unit": "god.",
         "decimals": True, "better": "low",
         "desc": "Koliko godina celokupne prosečne neto plate je potrebno za stan od 50 m² u toj opštini.",
         "source": "izračunato iz podataka RZS i RGZ",
+        "missing": "RGZ ne objavljuje cenu – premalo prodaja",
     },
     "nezaposlenost": {
         "group": "novac", "label": "Stopa registrovane nezaposlenosti", "short": "Nezaposlenost", "unit": "%",
@@ -71,6 +74,7 @@ METRICS = {
         "short": "Voda", "better": "high",
         "desc": "Ocena vode iz javnog vodovoda u sedištu opštine. Vodovod je neispravan ako je više od 20% uzoraka hemijski ili više od 5% mikrobiološki neispravno tokom godine. Ne odnosi se na seoske vodovode i bunare.",
         "source": "Institut za javno zdravlje „Batut“",
+        "missing": "Batut nema ocenu za ovaj vodovod – opštine nema u godišnjem izveštaju",
         "levels": [
             {"code": "ispravna", "label": "Ispravna", "color": "var(--st-good)", "score": 1.0},
             {"code": "hemijski", "label": "Hemijski neispravna", "color": "var(--st-warn)", "score": 0.35},
@@ -109,6 +113,7 @@ METRICS = {
         "unit": "", "better": "neutral",
         "desc": "Ukupan broj noćenja domaćih i stranih turista u poslednjih 12 meseci. Pokazuje koliko je mesto turističko – nije ni dobro ni loše samo po sebi.",
         "source": "Republički zavod za statistiku",
+        "missing": "RZS ne objavljuje broj noćenja turista za ovu opštinu",
     },
 }
 
