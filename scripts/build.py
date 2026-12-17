@@ -26,7 +26,9 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 sys.path.insert(0, str(Path(__file__).parent))
 from geo_units import REGIONS, units  # noqa: E402
 from metrics import GROUPS, METRICS, QUIZ_WEIGHTS  # noqa: E402
-from cirilica import html_to_cyr  # noqa: E402
+from cirilica import html_to_cyr, to_cyr  # noqa: E402
+from cesta_pitanja import build_faq  # noqa: E402
+from indexnow import KEY as INDEXNOW_KEY  # noqa: E402
 from rang_liste import RANKINGS  # noqa: E402
 
 CYR_DIR = "cir/"  # ćirilična verzija sajta: /cir/… (iste stranice, pravljene uz latinične)
@@ -70,14 +72,19 @@ def period_year(txt):
     return max(ys) if ys else None
 
 
-def data_checked():
-    """Datum poslednje provere izvora (piše ga mesečna GitHub akcija), npr. „12. 11. 2026.“."""
+def checked_date():
+    """Datum poslednje provere izvora (piše ga mesečna GitHub akcija) ili None."""
     p = CLEAN / "poslednja_provera.txt"
     try:
-        d = date.fromisoformat(p.read_text().strip()[:10])
+        return date.fromisoformat(p.read_text().strip()[:10])
     except (OSError, ValueError):
         return None
-    return f"{d.day}. {d.month}. {d.year}."
+
+
+def data_checked():
+    """Datum poslednje provere izvora, npr. „12. 11. 2026.“."""
+    d = checked_date()
+    return f"{d.day}. {d.month}. {d.year}." if d else None
 
 
 def excluded(meta):
@@ -521,6 +528,51 @@ def build_rankings(data, rk):
     return out
 
 
+# kratki nazivi izvora za rečenicu na vrhu stranice opštine
+SHORT_SOURCE = {"neto": "RZS", "cena_m2": "RGZ", "nezaposlenost": "NSZ"}
+
+
+def unit_summary(u, data, rk):
+    """Kratak pasus sa glavnim brojevima na vrhu stranice opštine (odgovor u prvim rečenicama, sa rangom,
+    izvorom i periodom), da bi se mogao citirati i bez ostatka stranice."""
+    M, total = data["metrics"], len(data["units"])
+    out = []
+    if u.get("population"):
+        kad = f"procena RZS za {data['pop_est']['year']}." if u.get("pop_is_estimate") and data["pop_est"].get("year") else "popis 2022."
+        out.append(f"{u['name']} ima {fmt_num(u['population'])} stanovnika ({kad}).")
+
+    def part(k, opening, best, worst):
+        v = u["v"].get(k)
+        if v is None or k not in rk or u["slug"] not in rk[k]:
+            return
+        n, pos = rk[k]["_n"], rk[k][u["slug"]]
+        od = f"od {fmt_plain(n)} mesta u Srbiji" if n == total else f"od {fmt_plain(n)} mesta sa podacima"
+        # gornja polovina se broji od najboljeg („3. najveća“), donja od najgoreg („3. najmanja“)
+        word, p = (best, pos) if pos <= (n + 1) / 2 else (worst, n - pos + 1)
+        place = f"{word} {od}" if p == 1 else f"{p}. {word} {od}"
+        per = M[k].get("period", "").rstrip(".")
+        out.append(f"{opening} {fmt_num(v, M[k])}, {place} ({SHORT_SOURCE[k]}, {per}).")
+
+    part("neto", "Prosečna neto plata je", "najveća", "najmanja")
+    part("cena_m2", "Kvadrat stana u proseku košta", "najjeftiniji", "najskuplji")
+    part("nezaposlenost", "Stopa registrovane nezaposlenosti je", "najniža", "najviša")
+    if len(out) > 1 and data.get("checked"):
+        out.append(f"Podaci provereni {data['checked']}")
+    return " ".join(out)
+
+
+def ld_cyr(obj):
+    """Ćirilična verzija JSON-LD podataka: menja se samo tekst (nazivi, opisi, pitanja), ne adrese i datumi."""
+    if isinstance(obj, dict):
+        return {k: (to_cyr(v) if k in LD_TEXT and isinstance(v, str) else ld_cyr(v)) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [ld_cyr(x) for x in obj]
+    return obj
+
+
+LD_TEXT = {"name", "description", "text", "variableMeasured", "alternateName"}
+
+
 def level_of(m, code):
     return next((lv for lv in m.get("levels", []) if lv["code"] == code), None)
 
@@ -583,15 +635,41 @@ def main():
                 c["canonical"] = cyr_url if script == "cyr" else lat_url
                 c["alternates"] = {"sr-Latn": lat_url, "sr-Cyrl": cyr_url, "x-default": lat_url}
             c.update(kw)
+            ld = kw.get("ld")
+            if ld:
+                ld = dict(ld, inLanguage="sr-Cyrl" if script == "cyr" else "sr-Latn")
+                if c["canonical"]:
+                    ld["url"] = c["canonical"]
+                if script == "cyr":
+                    ld = ld_cyr(ld)
+                # „</“ ne sme da zatvori <script> blok
+                c["ld_json"] = json.dumps({"@context": "https://schema.org", **ld}, ensure_ascii=False).replace("</", "<\\/")
             doc = env.get_template(tpl).render(**c)
             out.write_text(html_to_cyr(doc) if script == "cyr" else doc, encoding="utf-8")
 
-    write("index.html", "home.html", page="home")
+    # strukturisani podaci (schema.org JSON-LD) i datum provere: pretraživači i AI asistenti iz njih čitaju
+    # šta je na stranici i koliko je sveže
+    cd = checked_date()
+    checked_iso = cd.isoformat() if cd else None
+    env.globals["checked_iso"] = checked_iso
+    site_ref = {"@type": "WebSite", "name": "Gde živeti", **({"url": site + base} if site else {})}
+    fresh = {"dateModified": checked_iso} if checked_iso else {}
+
+    write("index.html", "home.html", page="home",
+          ld={"@type": "WebSite", "name": "Gde živeti",
+              "description": "Plate, cene stanova, nezaposlenost, vazduh, voda i vrtići u svih "
+                             f"{len(data['units'])} opština Srbije, iz zvaničnih podataka."})
     write("uporedi/index.html", "compare.html", page="compare")
     write("kviz/index.html", "quiz.html", page="quiz")
     write("o-podacima/index.html", "about.html", page="about")
     for u in data["units"]:
-        write(f"opstina/{u['slug']}/index.html", "unit.html", page="unit", u=u, similar=similar_units(data, u))
+        summary = unit_summary(u, data, rk)
+        write(f"opstina/{u['slug']}/index.html", "unit.html", page="unit", u=u, similar=similar_units(data, u),
+              summary=summary,
+              ld={"@type": "WebPage", "name": f"{u['name']}: plate, cene stanova i život u opštini",
+                  "description": summary, "isPartOf": site_ref, **fresh,
+                  "about": {"@type": "AdministrativeArea", "name": u["name"],
+                            "containedInPlace": {"@type": "Country", "name": "Srbija"}}})
     kim = []
     if (CLEAN / "kim_nsz.csv").exists():
         with (CLEAN / "kim_nsz.csv").open(encoding="utf-8") as f:
@@ -601,19 +679,32 @@ def main():
           kim_period=meta.get("nezaposlenost", {}).get("period", ""), kim_total=sum(r["nezaposleni"] for r in kim))
     write("rang-liste/index.html", "rankings.html", page="rankings", rankings=rankings)
     for r in rankings:
-        write(f"rang-liste/{r['slug']}/index.html", "ranking.html", page="ranking", r=r, rankings=rankings)
+        write(f"rang-liste/{r['slug']}/index.html", "ranking.html", page="ranking", r=r, rankings=rankings,
+              ld={"@type": "Dataset", "name": r["h1"], "description": r["desc"], "isPartOf": site_ref, **fresh,
+                  "creator": {"@type": "Organization", "name": "Gde živeti"},
+                  "sourceOrganization": {"@type": "Organization", "name": r["source"]},
+                  "variableMeasured": r["value_label"], "temporalCoverage": r["period"].rstrip("."),
+                  "spatialCoverage": {"@type": "Country", "name": "Srbija"}, "isAccessibleForFree": True})
+    faq = build_faq(rankings, data, data.get("checked"))
+    write("cesta-pitanja/index.html", "faq.html", page="faq", faq=faq,
+          ld={"@type": "FAQPage", "name": "Česta pitanja o životu u gradovima i opštinama Srbije", **fresh,
+              "mainEntity": [{"@type": "Question", "name": f["q"],
+                              "acceptedAnswer": {"@type": "Answer", "text": f["a"]}} for f in faq]})
     write("404.html", "404.html", page="404")
 
     # sitemap
     if site:
-        urls = ["", "uporedi/", "kviz/", "o-podacima/", "kosovo-i-metohija/", "rang-liste/"]
+        urls = ["", "uporedi/", "kviz/", "o-podacima/", "kosovo-i-metohija/", "rang-liste/", "cesta-pitanja/"]
         urls += [f"rang-liste/{r['slug']}/" for r in rankings]
         urls += [f"opstina/{u['slug']}/" for u in data["units"]]
         urls += [CYR_DIR + u for u in urls]
+        lastmod = f"<lastmod>{checked_iso}</lastmod>" if checked_iso else ""
         (DIST / "sitemap.xml").write_text(
             '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-            + "".join(f"<url><loc>{site}{base}{p}</loc></url>" for p in urls) + "</urlset>")
+            + "".join(f"<url><loc>{site}{base}{p}</loc>{lastmod}</url>" for p in urls) + "</urlset>")
         (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {site}{base}sitemap.xml\n")
+    # IndexNow: datoteka sa ključem na adresi sajta dokazuje da je sajt naš (scripts/indexnow.py šalje adrese)
+    (DIST / f"{INDEXNOW_KEY}.txt").write_text(INDEXNOW_KEY)
     (DIST / ".nojekyll").write_text("")
     print(f"built {len(data['units'])} unit pages, metrics: {data['order']}, map: {'yes' if mp else 'no'}")
 

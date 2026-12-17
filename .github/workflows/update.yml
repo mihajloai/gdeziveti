@@ -51,6 +51,17 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add data/clean
           git commit -m "Automatsko ažuriranje podataka $(date +%F)" && git push
+      - name: Javljanje pretraživačima da su stranice nove (IndexNow)
+        # Cloudflare Pages za nekoliko minuta objavi nove podatke, pa tek onda šaljemo adrese (Bing i drugi).
+        # Ako ne uspe, ništa se ne kvari: pretraživači će stranice pročitati i sami, samo kasnije.
+        if: ${{ !inputs.samo_provera && github.ref == 'refs/heads/main' }}
+        continue-on-error: true
+        env:
+          SITE_URL: https://gdeziveti.rs
+        run: |
+          python scripts/build.py
+          sleep 300
+          python scripts/indexnow.py
 
       # ---- da li izvori imaju novije podatke od sajta ----
       - name: Provera izvora (da li postoje noviji podaci)

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Česta pitanja: gde su najveće plate, najjeftiniji stanovi i najčistiji vazduh u Srbiji | Gde živeti{% endblock %}
+{% block desc %}Kratki odgovori sa brojevima iz zvaničnih podataka: gde su u Srbiji najveće plate, najjeftiniji stanovi, najmanja nezaposlenost, najzagađeniji vazduh i najmlađe stanovništvo.{% endblock %}
+{% block main %}
+<p class="crumbs"><a href="{{ base }}{{ ix }}">Srbija</a> › Česta pitanja</p>
+<h1>Česta pitanja o životu u gradovima i opštinama Srbije</h1>
+<p class="lead ink2" style="max-width:760px">Odgovori su napravljeni iz istih zvaničnih podataka kao ostatak sajta i menjaju se sami kad izvori objave nove brojeve.</p>
+{% for f in faq %}
+<section class="card faq" style="max-width:760px">
+  <h2>{{ f.q }}</h2>
+  <p>{{ f.a }}</p>
+  {% if f.link %}<p><a href="{{ base }}rang-liste/{{ f.link }}/{{ ix }}">Cela rang lista: {{ f.card }} →</a></p>
+  {% elif f.about %}<p><a href="{{ base }}o-podacima/{{ ix }}">Izvori i metodologija →</a></p>
+  {% elif f.quiz %}<p><a href="{{ base }}kviz/{{ ix }}">Gde da živim? →</a> · <a href="{{ base }}uporedi/{{ ix }}">Uporedi mesta →</a></p>{% endif %}
+</section>
+{% endfor %}
+{% endblock %}

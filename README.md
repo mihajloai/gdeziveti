@@ -82,6 +82,17 @@ Ovo se radi jednom, sa tvojim nalozima:
 2. U Search Console: Sitemaps → upiši `https://gdeziveti.rs/sitemap.xml` → Submit.
 3. **Bing Webmaster Tools** (bing.com/webmasters) → „Import from Google Search Console“ — preuzme sajt i mapu sajta, bez nove provere.
 
+## AI asistenti (ChatGPT i drugi)
+
+ChatGPT, Copilot i slični asistenti odgovaraju iz pretrage, pa sajt pomaže na četiri načina:
+- **Kratak pasus sa brojevima** na vrhu svake opštine (plata, kvadrat, nezaposlenost, sa rangom, izvorom i periodom).
+- **Česta pitanja** (`/cesta-pitanja/`, pravi `scripts/cesta_pitanja.py`): kratki odgovori iz rang lista, menjaju se sami.
+- **Strukturisani podaci (JSON-LD)** i datum provere (`dateModified`, `<time>`, `lastmod` u sitemap-u) da se vidi koliko su brojevi sveži.
+- **IndexNow** (`scripts/indexnow.py`): posle mesečnog ažuriranja javlja Bing-u i drugima da su stranice nove.
+  Ključ je javan (`/<ključ>.txt` na sajtu), nije tajna.
+
+`robots.txt` sve dozvoljava; Cloudflare (AI Crawl Control) ne blokira OpenAI botove.
+
 ## Ćirilica
 
 Svaka stranica postoji i na ćirilici, pod `/cir/` (npr. `/cir/opstina/bor/`). `scripts/build.py` ih pravi
