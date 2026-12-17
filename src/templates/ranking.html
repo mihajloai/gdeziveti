@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{{ r.title }}{% endblock %}
+{% block desc %}{{ r.desc }}{% endblock %}
+{% block main %}
+<p class="crumbs"><a href="{{ base }}{{ ix }}">Srbija</a> › <a href="{{ base }}rang-liste/{{ ix }}">Rang liste</a> › {{ r.card }}</p>
+<h1>{{ r.h1 }}</h1>
+<p class="lead ink2" style="max-width:760px">{{ r.intro }}</p>
+
+<section class="tiles tiles-3">
+  <a class="tile" href="{{ base }}opstina/{{ r.first.u.slug }}/{{ ix }}" style="text-decoration:none;color:inherit">
+    <div class="label">{{ r.top }}</div>
+    <div class="value num">{{ r.first.value }}</div>
+    <div class="sub">{{ r.first.u.name }}</div>
+  </a>
+  <a class="tile" href="{{ base }}opstina/{{ r.last.u.slug }}/{{ ix }}" style="text-decoration:none;color:inherit">
+    <div class="label">{{ r.bottom }}</div>
+    <div class="value num">{{ r.last.value }}</div>
+    <div class="sub">{{ r.last.u.name }}</div>
+  </a>
+  {% if r.median %}
+  <div class="tile">
+    <div class="label">{{ 'Medijana Srbije' if r.n == data.units|length else 'Sredina liste' }}</div>
+    <div class="value num">{{ r.median }}</div>
+    <div class="sub">polovina mesta {{ 'na listi ' if r.n != data.units|length }}ima više, polovina manje</div>
+  </div>
+  {% endif %}
+</section>
+<p class="muted" style="font-size:13px">Period: {{ r.period }}{% if r.stale %} · ⚠ stariji podaci (noviji nisu objavljeni){% endif %} · Izvor: {{ r.source }}</p>
+
+<section class="card">
+  <h2>Rang lista</h2>
+  <div class="table-scroll"><table class="rank-table">
+    <thead><tr><th class="r">#</th><th>Opština</th><th class="r">{{ r.value_label }}</th>{% for lab in r.col_labels %}<th class="r">{{ lab }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for row in r.rows %}
+      <tr><td class="r num muted">{{ row.rank }}.</td><td><a href="{{ base }}opstina/{{ row.u.slug }}/{{ ix }}">{{ row.u.name }}</a></td><td class="r num"><b>{{ row.value }}</b></td>{% for c in row.cols %}<td class="r num">{{ c }}</td>{% endfor %}</tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% if r.extra %}
+  <h3 style="margin-top:20px">Merenje postoji, ali bez godišnjeg proseka PM2.5</h3>
+  <p class="ink2" style="font-size:14px">Za ova mesta SEPA daje ocenu, ali nema dovoljno merenja sitnih čestica za godišnji prosek, pa nisu rangirana.</p>
+  <div class="table-scroll"><table class="rank-table">
+    <thead><tr><th>Opština</th>{% for lab in r.col_labels %}<th class="r">{{ lab }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for row in r.extra %}
+      <tr><td><a href="{{ base }}opstina/{{ row.u.slug }}/{{ ix }}">{{ row.u.name }}</a></td>{% for c in row.cols %}<td class="r num">{{ c }}</td>{% endfor %}</tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+</section>
+
+<section class="card" style="margin-top:20px">
+  <h2>Kako čitati ovu listu</h2>
+  {% for t in r.notes %}<p>{{ t }}</p>{% endfor %}
+  <p>Lista se sama ažurira kad izvor objavi nove podatke (sajt proverava izvore svakog meseca). Svi izvori i način računanja: <a href="{{ base }}o-podacima/{{ ix }}">O podacima</a>.</p>
+</section>
+
+<section style="margin-top:20px">
+  <h2>Ostale rang liste</h2>
+  <div class="similar">{% for o in rankings if o.slug != r.slug %}<a href="{{ base }}rang-liste/{{ o.slug }}/{{ ix }}">{{ o.card }}</a>{% endfor %}</div>
+  <p style="margin-top:16px"><a class="btn btn-ghost" href="{{ base }}kviz/{{ ix }}">Pronađi mesto po svojim prioritetima →</a></p>
+</section>
+{% endblock %}
