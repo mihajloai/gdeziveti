@@ -148,13 +148,15 @@ def batut_noviji(godina_sajta, d):
         for pat in PATTERNS:
             url = BASE + urllib.parse.quote(pat.format(y=g))
             try:
-                with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=30) as r:
+                with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=20) as r:
                     odgovorio = True
                     if r.read(5)[:4] == b"%PDF":
                         return g, None
             except urllib.error.HTTPError:
                 odgovorio = True  # 404: izveštaja za tu godinu nema
             except Exception:  # noqa: BLE001
+                if not odgovorio:  # sajt ne odgovara: ne čekamo ostale adrese
+                    return None, "sajt Batuta nije odgovorio"
                 continue
     return None, (None if odgovorio else "sajt Batuta nije odgovorio")
 
