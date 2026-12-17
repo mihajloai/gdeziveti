@@ -210,6 +210,12 @@
     if (isCat(m)) { const l = levelOf(m, u.c[k]); return l ? l.label : (m.nodata_label || "nema podataka"); }
     return fmt(u.v[k], m);
   }
+  /** Why a unit has no value for metric k (same text as on the unit page). */
+  function missingText(m, k, u) {
+    return m.missing && !(u.bez || []).includes(k) ? m.missing : "nema podataka";
+  }
+  /** True when unit u has no value for metric k. */
+  function isMissing(m, k, u) { return isCat(m) ? !levelOf(m, u.c[k]) : u.v[k] == null; }
   /** Extra detail line for a metric (shown in tooltip, compare and profile). */
   function detailText(k, u) {
     const d = (u.d || {})[k];
@@ -357,7 +363,7 @@
         return `<b>${esc(name || "")}</b><span class="muted">${slug !== "kim" ? "nema podataka" : "RZS od 1999. ne raspolaže podacima za AP Kosovo i Metohija."}</span>`;
       }
       const { rank, n } = rankOf(data, key);
-      const det = detailText(key, u);
+      const det = detailText(key, u) || (isMissing(m, key, u) && m.missing ? missingText(m, key, u) : "");
       return `<b>${esc(u.name)}</b>${esc(m.short)}: <strong class="num">${esc(valueText(data, key, u))}</strong>${!isCat(m) && rank[u.slug] ? `<br><span class="muted">${rank[u.slug]}. od ${n}</span>` : ""}${det ? `<br><span class="muted" style="font-size:13px">${esc(det)}</span>` : ""}`;
     }
     function highlight(slug) {
@@ -446,7 +452,7 @@
       const period = `<span class="fresh${m.stale ? " stale" : ""}">${esc(m.period || "")}${m.stale ? " · stariji podaci" : ""}</span>`;
       if (isCat(m)) {
         return `<div class="cmp-metric"><h3>${esc(m.label)}</h3><div class="hint">${period}</div>${chosen.map((c) => {
-          const l = levelOf(m, c.u.c[k]); const det = detailText(k, c.u);
+          const l = levelOf(m, c.u.c[k]); const det = detailText(k, c.u) || (!l && m.missing ? missingText(m, k, c.u) : "");
           return `<div class="cmp-bar"><span>${esc(c.u.name)}</span><span><span class="pill" style="background:transparent;border:1px solid var(--grid)"><span class="dot" style="background:${l ? l.color : "var(--nodata)"}"></span> ${esc(valueText(data, k, c.u))}</span>${det ? `<div class="muted" style="font-size:12px;margin-top:3px">${esc(det)}</div>` : ""}</span><span></span></div>`;
         }).join("")}</div>`;
       }
@@ -459,7 +465,7 @@
       const pct = (v) => ((v - lo) / (hi - lo)) * 100;
       const hint = m.better === "neutral" ? "" : (m.better === "low" ? "Manje je bolje · " : "Više je bolje · ");
       return `<div class="cmp-metric"><h3>${esc(m.label)}</h3><div class="hint">${esc(hint)}crta = ${esc(data.serbiaLabel)} (${fmt(avg, m)}) · ${period}</div>${chosen.map((c) => {
-        const v = c.u.v[k]; const det = detailText(k, c.u);
+        const v = c.u.v[k]; const det = detailText(k, c.u) || (v == null && m.missing ? missingText(m, k, c.u) : "");
         return `<div class="cmp-bar"><span>${esc(c.u.name)}${v != null && v === best && vals.length > 1 ? `<span class="win">✓</span>` : ""}</span><span class="track">${v != null ? `<span class="fill" style="width:${Math.max(1, pct(v))}%;background:${c.c}"></span>` : ""}${avg != null ? `<span class="avg" style="left:${pct(avg)}%" title="prosek"></span>` : ""}</span><span class="v num">${fmt(v, m)}<br><span class="muted" style="font-weight:400;font-size:12px">${rank[c.u.slug] ? rank[c.u.slug] + ". od " + n : ""}</span></span></div>${det ? `<div class="muted cmp-det">${esc(det)}</div>` : ""}`;
       }).join("")}</div>`;
     }
