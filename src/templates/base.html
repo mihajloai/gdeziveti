@@ -50,6 +50,7 @@ try { var q = location.search; if (/[?&]ne-brojim\b/.test(q)) localStorage.setIt
 <footer>
   <div class="wrap">
     <p><b>Gde živeti</b> je besplatan, nekomercijalan projekat bez reklama. Svi podaci su iz javnih zvaničnih izvora — <a href="{{ base }}o-podacima/{{ ix }}">pogledaj izvore i metodologiju</a>.</p>
+    <p><a href="{{ base }}rang-liste/{{ ix }}">Rang liste opština</a> · <a href="{{ base }}uporedi/{{ ix }}">Uporedi mesta</a> · <a href="{{ base }}kviz/{{ ix }}">Gde da živim?</a></p>
     {% if data.checked %}<p>Podaci provereni: <span class="num">{{ data.checked }}</span> <span class="muted">(izvori se proveravaju svakog meseca)</span></p>
     {% else %}<p>Poslednje ažuriranje: <span class="num">{{ data.updated }}</span></p>{% endif %}
   </div>

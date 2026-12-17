@@ -19,10 +19,11 @@
         {% set lv = level_of(m, u.c.get(k)) %}
         <div class="cat"><span class="dot" style="background:{{ lv.color if lv else 'var(--nodata)' }}"></span>{{ lv.label if lv else (m.nodata_label or 'nema podataka') }}</div>
         {% if not lv and m.missing %}<div class="sub">{{ missing_text(m, k, u) }}</div>{% endif %}
+        {% if lv and rank_pages.get(k) %}<div class="sub"><a href="{{ base }}rang-liste/{{ rank_pages[k] }}/{{ ix }}">Uporedi sa drugim mestima</a></div>{% endif %}
       {% else %}
         {% set v = u.v.get(k) %}
         <div class="value num{% if m.diverging and v is not none %}{{ ' delta-down' if v < 0 else ' delta-up' }}{% endif %}">{{ v|n(m) }}</div>
-        <div class="sub">{% if v is not none %}{% if m.better != 'neutral' %}{{ ranks[k][u.slug] }}. od {{ ranks[k]._n }} · {% endif %}medijana Srbije {{ data.serbia[k]|n(m) }}{% else %}{{ missing_text(m, k, u) }}{% endif %}</div>
+        <div class="sub">{% if v is not none %}{% if m.better != 'neutral' %}{% if rank_pages.get(k) %}<a href="{{ base }}rang-liste/{{ rank_pages[k] }}/{{ ix }}">{{ ranks[k][u.slug] }}. od {{ ranks[k]._n }}</a>{% else %}{{ ranks[k][u.slug] }}. od {{ ranks[k]._n }}{% endif %} · {% endif %}medijana Srbije {{ data.serbia[k]|n(m) }}{% else %}{{ missing_text(m, k, u) }}{% endif %}</div>
       {% endif %}
       {% set det = detail(k, u) %}{% if det %}<div class="det">{{ det }}</div>{% endif %}
       <div class="per{% if m.stale %} stale{% endif %}">{{ m.period }}{% if m.stale %} · ⚠ stariji podaci (noviji nisu objavljeni){% endif %}</div>

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Rang liste opština u Srbiji: plate, cene stanova, vazduh, nezaposlenost | Gde živeti{% endblock %}
+{% block desc %}Rang liste gradova i opština u Srbiji iz zvaničnih podataka: prosečne plate, cene stanova, koliko plata za stan, kvalitet vazduha, nezaposlenost i prosečna starost.{% endblock %}
+{% block main %}
+<p class="crumbs"><a href="{{ base }}{{ ix }}">Srbija</a> › Rang liste</p>
+<h1>Rang liste gradova i opština u Srbiji</h1>
+<p class="lead ink2" style="max-width:760px">Gde su najveće plate, najjeftiniji stanovi ili najčistiji vazduh? Svaka lista je napravljena iz zvaničnih podataka i ažurira se sama kad izvor objavi nove brojeve.</p>
+<section class="tiles">
+{% for r in rankings %}
+  <a class="tile" href="{{ base }}rang-liste/{{ r.slug }}/{{ ix }}" style="text-decoration:none;color:inherit">
+    <div class="label"><b>{{ r.card }}</b></div>
+    <div class="sub" style="margin-top:6px">{{ r.top }}: {{ r.first.u.name }} ({{ r.first.value }})</div>
+    <div class="per">{{ r.period }}</div>
+  </a>
+{% endfor %}
+</section>
+<p class="muted" style="font-size:13px;margin-top:16px">Sve brojeve za jedno mesto vidiš na njegovoj stranici, a dva ili tri mesta možeš da <a href="{{ base }}uporedi/{{ ix }}">uporediš jedno pored drugog</a>.</p>
+{% endblock %}

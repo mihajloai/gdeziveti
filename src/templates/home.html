@@ -61,4 +61,14 @@
   {% endfor %}
   </div>
 </section>
+
+{% if rank_links %}
+<section>
+  <h2>Rang liste</h2>
+  <div class="similar">
+    <a href="{{ base }}rang-liste/{{ ix }}"><b>Sve rang liste</b></a>
+    {% for slug, card in rank_links %}<a href="{{ base }}rang-liste/{{ slug }}/{{ ix }}">{{ card }}</a>{% endfor %}
+  </div>
+</section>
+{% endif %}
 {% endblock %}

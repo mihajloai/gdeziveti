@@ -27,6 +27,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from geo_units import REGIONS, units  # noqa: E402
 from metrics import GROUPS, METRICS, QUIZ_WEIGHTS  # noqa: E402
 from cirilica import html_to_cyr  # noqa: E402
+from rang_liste import RANKINGS  # noqa: E402
 
 CYR_DIR = "cir/"  # ćirilična verzija sajta: /cir/… (iste stranice, pravljene uz latinične)
 
@@ -432,6 +433,94 @@ def missing_text(m, k, u):
     return "nema podataka"
 
 
+def opstina_word(n):
+    """„opština“ uz broj: 1, 21… opština; 2–4 opštine; 5+ opština."""
+    return "opštine" if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else "opština"
+
+
+def mesta(n):
+    return f"{fmt_plain(n)} {opstina_word(n)}"
+
+
+def build_rankings(data, rk):
+    """Rang liste (scripts/rang_liste.py): redovi, prvo/poslednje mesto i tekstovi sa brojevima iz istih podataka."""
+    prices = read_csv("cene_stanova.csv")
+    unemp = read_csv("nezaposlenost.csv")
+    total = len(data["units"])
+    M = data["metrics"]
+    air_m = M.get("vazduh", {})
+    severity = {"zagadjen": 0, "cesto": 1, "meri_se": 2}
+
+    def cell(key, u):
+        if key == "vs_median":
+            med = data["serbia"]["neto"]
+            pct = round((u["v"]["neto"] / med - 1) * 100)
+            return ("+" if pct > 0 else "\u2212" if pct < 0 else "") + f"{abs(pct)}%"
+        if key == "stan50":
+            return fmt_num(round(u["v"]["cena_m2"] * 50, -2), {"unit": "€"})
+        if key == "prodaje":
+            return fmt_plain(num(prices.get(u["name"], {}).get("broj_prodaja")))
+        if key == "broj_nezaposlenih":
+            return fmt_plain(num(unemp.get(u["name"], {}).get("broj")))
+        if key == "population":
+            return fmt_plain(u.get("population"))
+        if key == "vazduh_ocena":
+            lv = level_of(air_m, u["c"].get("vazduh"))
+            return lv["label"] if lv else ""
+        if key == "pm10":
+            return fmt_plain((u["d"].get("vazduh") or {}).get("pm10_dani"))
+        return fmt_num(u["v"].get(key), M.get(key))
+
+    out = []
+    for r in RANKINGS:
+        k = r["metric"]
+        if k not in data["order"]:
+            continue
+        m = M[k]
+        extra = []
+        if k == "vazduh":
+            measured = [u for u in data["units"] if u["c"].get("vazduh")]
+            pm = lambda u: (u["d"].get("vazduh") or {}).get("pm25")  # noqa: E731
+            ranked = sorted([u for u in measured if pm(u) is not None],
+                            key=lambda u: (-pm(u), -((u["d"]["vazduh"].get("pm10_dani")) or 0)))
+            extra = sorted([u for u in measured if pm(u) is None],
+                           key=lambda u: (severity.get(u["c"]["vazduh"], 9), -((u["d"]["vazduh"].get("pm10_dani")) or 0), u["name"]))
+            value = pm
+            value_m = {"unit": "µg/m³"}
+            value_label = "PM2.5 (godišnji prosek)"
+            n = len(measured)
+        else:
+            ranked = [u for u in data["units"] if u["v"].get(k) is not None]
+            ranked.sort(key=lambda u: (u["v"][k], u["name"]), reverse=False)
+            if r["order"] == "desc":
+                ranked.sort(key=lambda u: u["v"][k], reverse=True)
+            value = lambda u, k=k: u["v"][k]  # noqa: E731
+            value_m = m
+            value_label = r.get("value_label") or m["short"]
+            n = len(ranked)
+        rows, prev = [], None
+        for i, u in enumerate(ranked):
+            pos = rows[-1]["rank"] if prev is not None and value(u) == prev else i + 1
+            prev = value(u)
+            rows.append({"rank": pos, "u": u, "value": fmt_num(value(u), value_m),
+                         "cols": [cell(key, u) for _, key in r["cols"]]})
+        extra_rows = [{"u": u, "cols": [cell(key, u) for _, key in r["cols"]]} for u in extra]
+        if not rows:
+            continue
+        year = m.get("year") or ""
+        period = m.get("period", "")
+        fill = {"n": n, "mesta": mesta(n), "missing_mesta": mesta(total - n), "year": year,
+                "period": period.rstrip(".")}
+        med = statistics.median(value(u) for u in ranked) if m.get("type") != "cat" else None
+        out.append({**r, "title": r["title"].format(**fill), "desc": r["desc"].format(**fill),
+                    "intro": r["intro"].format(**fill), "notes": [t.format(**fill) for t in r["notes"]],
+                    "rows": rows, "extra": extra_rows, "value_label": value_label, "n": n,
+                    "first": rows[0], "last": rows[-1], "median": fmt_num(med, m) if med is not None else None,
+                    "period": period, "source": m.get("source", ""), "stale": m.get("stale"),
+                    "col_labels": [lab for lab, _ in r["cols"]]})
+    return out
+
+
 def level_of(m, code):
     return next((lv for lv in m.get("levels", []) if lv["code"] == code), None)
 
@@ -462,6 +551,9 @@ def main():
     env.globals["data_v"] = hashlib.md5((DIST / "assets" / "data.json").read_bytes()).hexdigest()[:8]
     env.globals["asset_v"] = hashlib.md5(b"".join((ROOT / "src" / "assets" / f).read_bytes() for f in ("app.js", "app.css"))).hexdigest()[:8]
     rk = ranks(data)
+    rankings = build_rankings(data, rk)
+    env.globals["rank_pages"] = {r["metric"]: r["slug"] for r in rankings}
+    env.globals["rank_links"] = [(r["slug"], r["card"]) for r in rankings]
     # javna adresa sajta (Cloudflare Pages: SITE_URL=https://gdeziveti.rs); bez nje nema canonical/og:url/og:image
     site = os.environ.get("SITE_URL", "").rstrip("/")
     ctx = {"ix": ix, "base": base, "asset_base": base, "site": site, "site_base": base, "canonical": "", "data": data, "map": mp,
@@ -507,11 +599,16 @@ def main():
     meta = json.loads((CLEAN / "meta.json").read_text()) if (CLEAN / "meta.json").exists() else {}
     write("kosovo-i-metohija/index.html", "kim.html", page="kim", kim=kim,
           kim_period=meta.get("nezaposlenost", {}).get("period", ""), kim_total=sum(r["nezaposleni"] for r in kim))
+    write("rang-liste/index.html", "rankings.html", page="rankings", rankings=rankings)
+    for r in rankings:
+        write(f"rang-liste/{r['slug']}/index.html", "ranking.html", page="ranking", r=r, rankings=rankings)
     write("404.html", "404.html", page="404")
 
     # sitemap
     if site:
-        urls = ["", "uporedi/", "kviz/", "o-podacima/", "kosovo-i-metohija/"] + [f"opstina/{u['slug']}/" for u in data["units"]]
+        urls = ["", "uporedi/", "kviz/", "o-podacima/", "kosovo-i-metohija/", "rang-liste/"]
+        urls += [f"rang-liste/{r['slug']}/" for r in rankings]
+        urls += [f"opstina/{u['slug']}/" for u in data["units"]]
         urls += [CYR_DIR + u for u in urls]
         (DIST / "sitemap.xml").write_text(
             '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'

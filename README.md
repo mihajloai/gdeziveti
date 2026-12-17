@@ -7,6 +7,8 @@ plate, cene stanova, pristupačnost stana, nezaposlenost i promena broja stanovn
 - **Uporedi**: 2–3 mesta jedno pored drugog (link se može deliti)
 - **Kviz „Gde da živim?“**: top 10 mesta prema prioritetima korisnika
 - **Stranica za svaku opštinu** (dobro za Google pretragu)
+- **Rang liste** (`/rang-liste/`): plate, cene stanova, koliko plata za stan, vazduh, nezaposlenost, prosečna starost.
+  Prave se iz istih podataka pri svakom build-u; spisak i tekstovi su u `scripts/rang_liste.py`.
 - Latinica / ćirilica
 
 ## Kako radi (bez održavanja)
