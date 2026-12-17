@@ -5,6 +5,7 @@
 <p class="crumbs"><a href="{{ base }}{{ ix }}">Srbija</a> › {{ regions[u.region] }} › {{ u.district }}{% if u.district != 'Grad Beograd' %} okrug{% endif %}</p>
 <h1>{{ u.name }}</h1>
 <p class="lead ink2">{% if u.population %}<span class="num">{{ u.population|n }}</span> stanovnika {% if u.pop_is_estimate %}(procena RZS za {{ data.pop_est.year }}.{% if data.pop_est.latest %}, najnoviji dostupni podatak{% else %} · ⚠ stariji podatak{% endif %}){% if u.pop2022 %} · popis 2022: <span class="num">{{ u.pop2022|n }}</span>{% endif %}{% else %}(popis 2022.){% endif %} · {% endif %}{{ regions[u.region] }}</p>
+{% if summary %}<p class="summary" style="max-width:760px">{{ summary }}</p>{% endif %}
 <p><a class="btn btn-ghost" href="{{ base }}uporedi/{{ ix }}?o={{ u.slug }}">Uporedi {{ u.name }} sa drugim mestom →</a></p>
 
 {% for g, gname in data.groups.items() %}

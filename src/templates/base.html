@@ -23,7 +23,8 @@ try { var h = document.documentElement; if (h.dataset.script === "lat" && h.data
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Mapa Srbije po opštinama – Gde živeti">
 <meta name="twitter:card" content="summary_large_image">{% endif %}
-<script>/* ?ne-brojim = ne broji moje posete na ovom uređaju, ?brojim = ponovo broji */
+{% if ld_json %}<script type="application/ld+json">{{ ld_json|safe }}</script>
+{% endif %}<script>/* ?ne-brojim = ne broji moje posete na ovom uređaju, ?brojim = ponovo broji */
 try { var q = location.search; if (/[?&]ne-brojim\b/.test(q)) localStorage.setItem("umami.disabled", "1"); else if (/[?&]brojim\b/.test(q)) localStorage.removeItem("umami.disabled"); } catch (e) {}</script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="8450e827-0043-45fd-9976-fc65b39bbc11" data-domains="gdeziveti.rs,www.gdeziveti.rs" data-exclude-search="true"></script>
 </head>
@@ -50,8 +51,8 @@ try { var q = location.search; if (/[?&]ne-brojim\b/.test(q)) localStorage.setIt
 <footer>
   <div class="wrap">
     <p><b>Gde živeti</b> je besplatan, nekomercijalan projekat bez reklama. Svi podaci su iz javnih zvaničnih izvora — <a href="{{ base }}o-podacima/{{ ix }}">pogledaj izvore i metodologiju</a>.</p>
-    <p><a href="{{ base }}rang-liste/{{ ix }}">Rang liste opština</a> · <a href="{{ base }}uporedi/{{ ix }}">Uporedi mesta</a> · <a href="{{ base }}kviz/{{ ix }}">Gde da živim?</a></p>
-    {% if data.checked %}<p>Podaci provereni: <span class="num">{{ data.checked }}</span> <span class="muted">(izvori se proveravaju svakog meseca)</span></p>
+    <p><a href="{{ base }}rang-liste/{{ ix }}">Rang liste opština</a> · <a href="{{ base }}uporedi/{{ ix }}">Uporedi mesta</a> · <a href="{{ base }}kviz/{{ ix }}">Gde da živim?</a> · <a href="{{ base }}cesta-pitanja/{{ ix }}">Česta pitanja</a></p>
+    {% if data.checked %}<p>Podaci provereni: {% if checked_iso %}<time class="num" datetime="{{ checked_iso }}">{{ data.checked }}</time>{% else %}<span class="num">{{ data.checked }}</span>{% endif %} <span class="muted">(izvori se proveravaju svakog meseca)</span></p>
     {% else %}<p>Poslednje ažuriranje: <span class="num">{{ data.updated }}</span></p>{% endif %}
   </div>
 </footer>
