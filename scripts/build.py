@@ -570,9 +570,6 @@ def ld_cyr(obj):
     return obj
 
 
-# licenca rang lista i tabela sajta (navodi se i na stranici „O podacima“)
-LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/"
-
 LD_TEXT = {"name", "description", "text", "variableMeasured", "alternateName"}
 
 
@@ -657,6 +654,9 @@ def main():
     env.globals["checked_iso"] = checked_iso
     site_ref = {"@type": "WebSite", "name": "Gde živeti", **({"url": site + base} if site else {})}
     # Google za Dataset prihvata isPartOf samo kao drugi Dataset, pa rang liste sajt navode kao katalog podataka
+    # uslovi korišćenja podataka (odeljak „Uslovi“ na stranici O podacima); otvorena licenca se ne navodi,
+    # jer brojke pripadaju zvaničnim izvorima
+    terms_url = (site + base if site else base) + "o-podacima/#uslovi"
     catalog_ref = {"@type": "DataCatalog", "name": "Gde živeti", **({"url": site + base} if site else {})}
     fresh = {"dateModified": checked_iso} if checked_iso else {}
 
@@ -686,7 +686,7 @@ def main():
     for r in rankings:
         write(f"rang-liste/{r['slug']}/index.html", "ranking.html", page="ranking", r=r, rankings=rankings,
               ld={"@type": "Dataset", "name": r["h1"], "description": r["desc"], **fresh,
-                  "includedInDataCatalog": catalog_ref, "license": LICENSE_URL,
+                  "includedInDataCatalog": catalog_ref, "license": terms_url,
                   "creator": {"@type": "Organization", "name": "Gde živeti", **({"url": site + base} if site else {})},
                   "sourceOrganization": {"@type": "Organization", "name": r["source"]},
                   "variableMeasured": r["value_label"], "temporalCoverage": r["period"].rstrip("."),
