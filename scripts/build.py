@@ -653,6 +653,11 @@ def main():
     checked_iso = cd.isoformat() if cd else None
     env.globals["checked_iso"] = checked_iso
     site_ref = {"@type": "WebSite", "name": "Gde živeti", **({"url": site + base} if site else {})}
+    # Google za Dataset prihvata isPartOf samo kao drugi Dataset, pa rang liste sajt navode kao katalog podataka
+    # uslovi korišćenja podataka (odeljak „Uslovi“ na stranici O podacima); otvorena licenca se ne navodi,
+    # jer brojke pripadaju zvaničnim izvorima
+    terms_url = (site + base if site else base) + "o-podacima/#uslovi"
+    catalog_ref = {"@type": "DataCatalog", "name": "Gde živeti", **({"url": site + base} if site else {})}
     fresh = {"dateModified": checked_iso} if checked_iso else {}
 
     write("index.html", "home.html", page="home",
@@ -680,11 +685,12 @@ def main():
     write("rang-liste/index.html", "rankings.html", page="rankings", rankings=rankings)
     for r in rankings:
         write(f"rang-liste/{r['slug']}/index.html", "ranking.html", page="ranking", r=r, rankings=rankings,
-              ld={"@type": "Dataset", "name": r["h1"], "description": r["desc"], "isPartOf": site_ref, **fresh,
-                  "creator": {"@type": "Organization", "name": "Gde živeti"},
+              ld={"@type": "Dataset", "name": r["h1"], "description": r["desc"], **fresh,
+                  "includedInDataCatalog": catalog_ref, "license": terms_url,
+                  "creator": {"@type": "Organization", "name": "Gde živeti", **({"url": site + base} if site else {})},
                   "sourceOrganization": {"@type": "Organization", "name": r["source"]},
                   "variableMeasured": r["value_label"], "temporalCoverage": r["period"].rstrip("."),
-                  "spatialCoverage": {"@type": "Country", "name": "Srbija"}, "isAccessibleForFree": True})
+                  "spatialCoverage": {"@type": "Place", "name": "Srbija"}, "isAccessibleForFree": True})
     faq = build_faq(rankings, data, data.get("checked"))
     write("cesta-pitanja/index.html", "faq.html", page="faq", faq=faq,
           ld={"@type": "FAQPage", "name": "Česta pitanja o životu u gradovima i opštinama Srbije", **fresh,
